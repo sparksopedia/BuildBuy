@@ -71,7 +71,7 @@ export default function Footer({ onContact, onNavigate }: FooterProps) {
             display: "inline-flex",
             alignItems: "center",
             gap: 6,
-            background: "var(--brand-accent)",
+            background: "var(--brand-accent-bg)",
             color: "#fff",
             border: "none",
             borderRadius: 7,
@@ -98,9 +98,9 @@ export default function Footer({ onContact, onNavigate }: FooterProps) {
           </button>
         </div>
       )}
-      <p style={{ fontSize: 12, color: "var(--text-faint)", textAlign: "center" }}>
+      <p style={{ fontSize: 12, color: "var(--text-dim)", textAlign: "center" }}>
         A free tool for product and strategy teams. ·{" "}
-        <strong style={{ color: "var(--text-dim)" }}>Build or Buy</strong>
+        <strong style={{ color: "var(--text-muted)" }}>Build or Buy</strong>
       </p>
     </div>
   );

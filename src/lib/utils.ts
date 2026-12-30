@@ -12,7 +12,7 @@ export function pct(score: number, scale: Scale): number {
 
 export function getVerdict(ratio: number) {
   if (ratio < 0.3) return { label: "Strong Build", shortLabel: "Build", col: "#1D4ED8", bg: "#DBEAFE" };
-  if (ratio < 0.5) return { label: "Lean Build", shortLabel: "Build ↗", col: "#2563EB", bg: "#EFF6FF" };
-  if (ratio < 0.7) return { label: "Lean Buy", shortLabel: "Buy ↗", col: "#16A34A", bg: "#DCFCE7" };
-  return { label: "Strong Buy", shortLabel: "Buy", col: "#15803D", bg: "#F0FDF4" };
+  if (ratio < 0.5) return { label: "Lean Build", shortLabel: "Build ↗", col: "#1E40AF", bg: "#EFF6FF" };
+  if (ratio < 0.7) return { label: "Lean Buy", shortLabel: "Buy ↗", col: "#15803D", bg: "#DCFCE7" };
+  return { label: "Strong Buy", shortLabel: "Buy", col: "#166534", bg: "#F0FDF4" };
 }

@@ -150,8 +150,8 @@ export function ContentFooter() {
         <Link href="/build-vs-buy-template" className="footer-link">Template</Link>
         <Link href="/make-or-buy-decision" className="footer-link">Make or Buy</Link>
       </div>
-      <p style={{ fontSize: 12, color: "var(--text-faint)" }}>
-        A free tool for product and strategy teams. · <strong style={{ color: "var(--text-dim)" }}>Build or Buy</strong>
+      <p style={{ fontSize: 12, color: "var(--text-dim)" }}>
+        A free tool for product and strategy teams. · <strong style={{ color: "var(--text-muted)" }}>Build or Buy</strong>
       </p>
     </footer>
   );

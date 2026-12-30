@@ -25,36 +25,42 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
 
   --text-primary: #1E293B;
   --text-secondary: #334155;
-  --text-muted: #64748B;
-  --text-dim: #94A3B8;
-  --text-faint: #CBD5E1;
-  --text-body: #475569;
+  --text-muted: #5A6578;
+  --text-dim: #78859B;
+  --text-faint: #B0BEC5;
+  --text-body: #3D4D63;
 
   --border-default: #E2E8F0;
   --border-light: #F1F5F9;
 
   --brand-navy: #1E293B;
   --brand-navy-hover: #334155;
-  --brand-accent: #D4913A;
-  --brand-accent-hover: #B87A2E;
-  --brand-blue: #3B82F6;
-  --brand-blue-hover: #2563EB;
-  --brand-violet: #818CF8;
-  --brand-violet-hover: #6366F1;
+  --brand-accent: #A16B1D;
+  --brand-accent-hover: #8A5A17;
+  --brand-accent-bg: #D4913A;
+  --brand-blue: #2563EB;
+  --brand-blue-hover: #1D4ED8;
+  --brand-blue-bg: #3B82F6;
+  --brand-violet: #6366F1;
+  --brand-violet-hover: #4F46E5;
+  --brand-violet-bg: #818CF8;
   --brand-light-blue: #93C5FD;
 
   --badge-bg: #DBEAFE;
   --badge-text: #1E40AF;
 
+  --success-text: #15803D;
+  --build-color-text: #1D4ED8;
+  --buy-color-text: #15803D;
+
   --shadow-card: 0 1px 3px rgba(0,0,0,0.05), 0 4px 20px rgba(0,0,0,0.04);
   --shadow-hover: 0 6px 28px rgba(30,41,59,0.12);
   --shadow-focus: 0 0 0 3px rgba(59,130,246,0.15);
 
-  --build-color: #3B82F6;
+  --build-color: #2563EB;
   --buy-color: #15803D;
 
   --error-text: #DC2626;
-  --success-text: #16A34A;
   --live-dot: #22C55E;
 
   --hero-bg: linear-gradient(160deg, #1E293B 0%, #334155 50%, #1E293B 100%);
@@ -91,10 +97,10 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
 
   --text-primary: #F1F5F9;
   --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --text-dim: #64748B;
-  --text-faint: #475569;
-  --text-body: #94A3B8;
+  --text-muted: #A8B5C8;
+  --text-dim: #8494AA;
+  --text-faint: #4A5568;
+  --text-body: #A8B5C8;
 
   --border-default: #293548;
   --border-light: #1E293B;
@@ -103,10 +109,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
   --brand-navy-hover: #E2E8F0;
   --brand-accent: #E5A54D;
   --brand-accent-hover: #D4913A;
+  --brand-accent-bg: #D4913A;
   --brand-blue: #60A5FA;
   --brand-blue-hover: #3B82F6;
+  --brand-blue-bg: #3B82F6;
   --brand-violet: #A5B4FC;
   --brand-violet-hover: #818CF8;
+  --brand-violet-bg: #818CF8;
   --brand-light-blue: #93C5FD;
 
   --badge-bg: #1E293B;
@@ -117,7 +126,9 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
   --shadow-focus: 0 0 0 3px rgba(59,130,246,0.2);
 
   --error-text: #EF4444;
-  --success-text: #22C55E;
+  --success-text: #34D399;
+  --build-color-text: #60A5FA;
+  --buy-color-text: #34D399;
 
   --hero-bg: linear-gradient(160deg, #0B0F17 0%, #131A27 50%, #0B0F17 100%);
   --hero-circle-1: rgba(212,145,58,0.1);

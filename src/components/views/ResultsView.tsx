@@ -130,7 +130,7 @@ export default function ResultsView({
             <span
               style={{
                 fontSize: 10,
-                color: "var(--live-dot)",
+                color: "var(--success-text)",
                 fontWeight: 600,
                 display: "flex",
                 alignItems: "center",
@@ -416,7 +416,7 @@ export default function ResultsView({
                               width: `${d.ratio * 100}%`,
                               height: "100%",
                               borderRadius: 100,
-                              background: d.ratio < 0.5 ? "#3B82F6" : "#22C55E",
+                              background: d.ratio < 0.5 ? "#2563EB" : "#16A34A",
                             }}
                           />
                         ) : (
@@ -448,7 +448,7 @@ export default function ResultsView({
                           style={{
                             fontSize: 11,
                             fontWeight: 700,
-                            color: "var(--text-faint)",
+                            color: "var(--text-dim)",
                             width: 36,
                             textAlign: "right",
                           }}
@@ -460,7 +460,7 @@ export default function ResultsView({
                         <span
                           style={{
                             fontSize: 10,
-                            color: "var(--text-faint)",
+                            color: "var(--text-dim)",
                             whiteSpace: "nowrap",
                             flexShrink: 0,
                           }}
@@ -605,7 +605,7 @@ export default function ResultsView({
                                     borderBottom: "1px solid var(--border-light)",
                                     textAlign: "center",
                                     fontFamily: "var(--font-mono)",
-                                    color: s === "na" ? "var(--text-faint)" : "var(--text-secondary)",
+                                    color: s === "na" ? "var(--text-dim)" : "var(--text-secondary)",
                                     fontSize: s === "na" ? 10 : 13,
                                   }}
                                 >
