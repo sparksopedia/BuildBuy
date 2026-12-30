@@ -69,7 +69,7 @@ export default function EvaluateView({
           <button
             className="nav-back"
             onClick={() => onNavigate("home")}
-            style={{ fontSize: 13, color: "var(--text-dim)", background: "none", border: "none" }}
+            style={{ fontSize: 13, color: "var(--text-muted)", background: "none", border: "none" }}
           >
             ← Home
           </button>
@@ -83,11 +83,11 @@ export default function EvaluateView({
               }}
             >
               {rubric.org && (
-                <span style={{ fontWeight: 400, color: "var(--text-dim)" }}>{rubric.org} · </span>
+                <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>{rubric.org} · </span>
               )}
               {rubric.title}
             </div>
-            <div style={{ fontSize: 12, color: "var(--text-dim)" }}>
+            <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
               by {rubric.authorName} ·{" "}
               <span
                 style={{
@@ -160,7 +160,7 @@ export default function EvaluateView({
                 </span>
                 <span style={{ color: "var(--bg-info-border)" }}>·</span>
                 <span>
-                  <strong style={{ color: "var(--text-dim)" }}>N/A</strong> = cannot assess
+                  <strong style={{ color: "var(--text-muted)" }}>N/A</strong> = cannot assess
                 </span>
                 <span style={{ color: "var(--bg-info-border)" }}>·</span>
                 <span style={{ color: "var(--build-color)", fontWeight: 600 }}>
@@ -187,7 +187,7 @@ export default function EvaluateView({
                   fontWeight: 400,
                   textTransform: "none",
                   letterSpacing: 0,
-                  color: "var(--text-dim)",
+                  color: "var(--text-muted)",
                   fontSize: 11,
                 }}
               >
@@ -204,7 +204,7 @@ export default function EvaluateView({
                 border: "1.5px solid var(--border-default)",
                 borderRadius: 9,
                 fontSize: 15,
-                color: evalRole ? "var(--text-primary)" : "var(--text-dim)",
+                color: evalRole ? "var(--text-primary)" : "var(--text-muted)",
                 marginBottom: 20,
                 background: "var(--bg-input)",
               }}
@@ -237,7 +237,7 @@ export default function EvaluateView({
                   fontWeight: 400,
                   textTransform: "none",
                   letterSpacing: 0,
-                  color: "var(--text-dim)",
+                  color: "var(--text-muted)",
                   fontSize: 11,
                 }}
               >

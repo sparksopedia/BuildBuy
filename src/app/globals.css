@@ -26,7 +26,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
   --text-primary: #1E293B;
   --text-secondary: #334155;
   --text-muted: #5A6578;
-  --text-dim: #78859B;
+  --text-dim: #64748B;
   --text-faint: #B0BEC5;
   --text-body: #3D4D63;
 
@@ -98,7 +98,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
   --text-primary: #F1F5F9;
   --text-secondary: #CBD5E1;
   --text-muted: #A8B5C8;
-  --text-dim: #8494AA;
+  --text-dim: #94A3B8;
   --text-faint: #4A5568;
   --text-body: #A8B5C8;
 
