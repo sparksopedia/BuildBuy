@@ -42,6 +42,12 @@ interface AggregatedItem {
   category?: string;
 }
 
+interface RespondentSummary {
+  name: string;
+  responseCount: number;
+  responses: RawResponse[];
+}
+
 const s = {
   page: { maxWidth: 900, margin: "0 auto", padding: "0 16px 40px", fontFamily: "var(--font-body)" },
   header: { display: "flex" as const, justifyContent: "space-between" as const, alignItems: "flex-start" as const, padding: "24px 0 20px", flexWrap: "wrap" as const, gap: 12 },
@@ -60,6 +66,12 @@ const s = {
   tdRight: { padding: "10px 12px", borderBottom: "1px solid var(--border-light)", color: "var(--text-primary)", textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 13 },
   tdBold: { padding: "10px 12px", borderBottom: "1px solid var(--border-light)", color: "var(--text-primary)", textAlign: "right" as const, fontFamily: "var(--font-mono)", fontSize: 14, fontWeight: 700 },
   copied: { fontSize: 12, color: "var(--success-text)", marginLeft: 8 },
+  tabRow: { display: "flex" as const, gap: 0, borderBottom: "2px solid var(--border-light)", marginBottom: 24 },
+  tab: { padding: "10px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer", border: "none", background: "none", color: "var(--text-dim)", borderBottom: "2px solid transparent", marginBottom: -2, fontFamily: "var(--font-body)", transition: "color 0.15s, border-color 0.15s" },
+  tabActive: { color: "var(--brand-blue)", borderBottomColor: "var(--brand-blue)" },
+  respondentCard: { padding: "16px 20px", borderRadius: 10, border: "1px solid var(--border-light)", background: "var(--bg-card)", cursor: "pointer", transition: "box-shadow 0.15s, border-color 0.15s" },
+  respondentCardHover: { borderColor: "var(--brand-blue)", boxShadow: "0 2px 8px rgba(37,99,235,0.1)" },
+  sectionTitle: { fontSize: 16, fontWeight: 700, color: "var(--text-primary)", margin: "0 0 16px", fontFamily: "var(--font-heading)" },
 };
 
 const QUADRANT_COLORS = {
@@ -92,6 +104,13 @@ const KANO_COLORS: Record<string, { bg: string; text: string }> = {
 function avg(nums: number[]): number {
   if (!nums.length) return 0;
   return nums.reduce((a, b) => a + b, 0) / nums.length;
+}
+
+function stdDev(nums: number[]): number {
+  if (nums.length < 2) return 0;
+  const mean = avg(nums);
+  const variance = nums.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (nums.length - 1);
+  return Math.sqrt(variance);
 }
 
 function aggregateItems(
@@ -139,10 +158,28 @@ function aggregateItems(
   });
 }
 
+function getRespondents(responses: RawResponse[]): RespondentSummary[] {
+  const map = new Map<string, RawResponse[]>();
+  for (const r of responses) {
+    const existing = map.get(r.respondent_name) || [];
+    existing.push(r);
+    map.set(r.respondent_name, existing);
+  }
+  return Array.from(map.entries()).map(([name, resps]) => ({
+    name,
+    responseCount: resps.length,
+    responses: resps,
+  }));
+}
+
+type TabId = "summary" | "respondents" | "detail";
+
 export default function FrameworkResultsView({ framework, onNavigate }: FrameworkResultsViewProps) {
   const [responses, setResponses] = useState<RawResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabId>("summary");
+  const [expandedRespondent, setExpandedRespondent] = useState<string | null>(null);
 
   const fwType = FRAMEWORK_TYPES[framework.type];
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#framework-evaluate/${framework.id}` : "";
@@ -162,6 +199,7 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
   useEffect(() => { loadResponses(); }, [loadResponses]);
 
   const items = aggregateItems(framework.items, responses, framework.type);
+  const respondents = getRespondents(responses);
   const respondentNames = new Set(responses.map((r) => r.respondent_name));
 
   function copyShareLink() {
@@ -169,6 +207,12 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
+
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "summary", label: "Cumulative Report" },
+    { id: "respondents", label: `Respondents (${respondentNames.size})` },
+    { id: "detail", label: "Response Detail" },
+  ];
 
   return (
     <div style={s.page}>
@@ -235,18 +279,417 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
         </Card>
       ) : (
         <>
-          {(framework.type === "value-effort" || framework.type === "eisenhower") && (
-            <QuadrantView items={items} type={framework.type} />
+          <div style={s.tabRow}>
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                style={{ ...s.tab, ...(activeTab === tab.id ? s.tabActive : {}) }}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === "summary" && (
+            <CumulativeReport items={items} framework={framework} responses={responses} respondents={respondents} />
           )}
-          {framework.type === "ice" && <ICETable items={items} />}
-          {framework.type === "rice" && <RICETable items={items} />}
-          {framework.type === "moscow" && <MoSCoWView items={items} />}
-          {framework.type === "kano" && <KanoView items={items} />}
-          {framework.type === "cost-of-delay" && <CostOfDelayTable items={items} />}
+          {activeTab === "respondents" && (
+            <RespondentsView
+              respondents={respondents}
+              framework={framework}
+              items={items}
+              expandedRespondent={expandedRespondent}
+              onToggle={(name) => setExpandedRespondent(expandedRespondent === name ? null : name)}
+            />
+          )}
+          {activeTab === "detail" && (
+            <ResponseDetailView items={items} framework={framework} respondents={respondents} />
+          )}
         </>
       )}
 
       <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
+    </div>
+  );
+}
+
+function CumulativeReport({
+  items,
+  framework,
+  responses,
+  respondents,
+}: {
+  items: AggregatedItem[];
+  framework: FrameworkResultsViewProps["framework"];
+  responses: RawResponse[];
+  respondents: RespondentSummary[];
+}) {
+  const fwType = FRAMEWORK_TYPES[framework.type];
+  const dimKeys = fwType.dimensions.map((d) => d.id);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {/* Consensus Overview */}
+      <Card>
+        <h3 style={s.sectionTitle}>Consensus Overview</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 16, marginBottom: 20 }}>
+          <div style={{ padding: "12px 16px", borderRadius: 8, background: "var(--bg-card-alt)", border: "1px solid var(--border-light)" }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>Avg Agreement</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: "var(--text-primary)", fontFamily: "var(--font-mono)", marginTop: 4 }}>
+              {computeAgreement(items, framework.type, dimKeys)}
+            </div>
+          </div>
+          <div style={{ padding: "12px 16px", borderRadius: 8, background: "var(--bg-card-alt)", border: "1px solid var(--border-light)" }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>Respondents</div>
+            <div style={{ fontSize: 14, color: "var(--text-primary)", marginTop: 6 }}>
+              {respondents.map((r) => r.name).join(", ")}
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Type-specific visualization */}
+      {(framework.type === "value-effort" || framework.type === "eisenhower") && (
+        <QuadrantView items={items} type={framework.type} />
+      )}
+      {framework.type === "ice" && <ICETable items={items} responses={responses} />}
+      {framework.type === "rice" && <RICETable items={items} responses={responses} />}
+      {framework.type === "moscow" && <MoSCoWView items={items} responses={responses} />}
+      {framework.type === "kano" && <KanoView items={items} responses={responses} />}
+      {framework.type === "cost-of-delay" && <CostOfDelayTable items={items} responses={responses} />}
+
+      {/* Variance Analysis for numeric frameworks */}
+      {framework.type !== "moscow" && framework.type !== "kano" && items.length > 0 && (
+        <Card>
+          <h3 style={s.sectionTitle}>Score Variance by Item</h3>
+          <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 16px" }}>
+            Higher standard deviation indicates less consensus among respondents.
+          </p>
+          <div style={{ overflowX: "auto" }}>
+            <table style={s.table}>
+              <thead>
+                <tr>
+                  <th style={s.th}>Item</th>
+                  {dimKeys.map((dk) => {
+                    const dim = fwType.dimensions.find((d) => d.id === dk);
+                    return (
+                      <th key={dk} style={s.thRight}>
+                        {dim?.name?.replace(/\s*\(.*\)/, "").slice(0, 12)} SD
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.id}>
+                    <td style={{ ...s.td, fontWeight: 600 }}>{item.name}</td>
+                    {dimKeys.map((dk) => {
+                      const vals = item.rawResponses
+                        .map((r) => {
+                          const v = r.scores[dk];
+                          return typeof v === "number" ? v : parseFloat(v as string);
+                        })
+                        .filter((v) => !isNaN(v));
+                      const sd = stdDev(vals);
+                      const isHigh = sd > 2;
+                      return (
+                        <td key={dk} style={{ ...s.tdRight, color: isHigh ? "#DC2626" : "var(--text-primary)" }}>
+                          {sd.toFixed(2)}{isHigh ? " !" : ""}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+function computeAgreement(items: AggregatedItem[], type: FrameworkType, dimKeys: string[]): string {
+  if (type === "moscow" || type === "kano") {
+    const totalItems = items.length;
+    if (totalItems === 0) return "N/A";
+    let agreed = 0;
+    for (const item of items) {
+      const votes: Record<string, number> = {};
+      for (const r of item.rawResponses) {
+        const key = type === "moscow" ? (r.scores.priority as string) : String(computeScore("kano", r.scores));
+        if (key) votes[key] = (votes[key] || 0) + 1;
+      }
+      const total = Object.values(votes).reduce((a, b) => a + b, 0);
+      const max = Math.max(...Object.values(votes), 0);
+      if (total > 0 && max / total >= 0.5) agreed++;
+    }
+    return `${Math.round((agreed / totalItems) * 100)}%`;
+  }
+
+  const allSDs: number[] = [];
+  for (const item of items) {
+    for (const dk of dimKeys) {
+      const vals = item.rawResponses
+        .map((r) => {
+          const v = r.scores[dk];
+          return typeof v === "number" ? v : parseFloat(v as string);
+        })
+        .filter((v) => !isNaN(v));
+      if (vals.length >= 2) allSDs.push(stdDev(vals));
+    }
+  }
+  if (allSDs.length === 0) return "N/A";
+  const avgSD = avg(allSDs);
+  if (avgSD < 1) return "High";
+  if (avgSD < 2) return "Moderate";
+  return "Low";
+}
+
+function RespondentsView({
+  respondents,
+  framework,
+  items,
+  expandedRespondent,
+  onToggle,
+}: {
+  respondents: RespondentSummary[];
+  framework: FrameworkResultsViewProps["framework"];
+  items: AggregatedItem[];
+  expandedRespondent: string | null;
+  onToggle: (name: string) => void;
+}) {
+  const fwType = FRAMEWORK_TYPES[framework.type];
+  const dimKeys = fwType.dimensions.map((d) => d.id);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      {respondents.map((resp) => {
+        const isExpanded = expandedRespondent === resp.name;
+        return (
+          <div key={resp.name}>
+            <div
+              style={{
+                ...s.respondentCard,
+                ...(isExpanded ? s.respondentCardHover : {}),
+              }}
+              onClick={() => onToggle(resp.name)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggle(resp.name); } }}
+              role="button"
+              tabIndex={0}
+              aria-expanded={isExpanded}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{
+                    width: 36, height: 36, borderRadius: "50%", background: "var(--brand-blue)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    color: "#fff", fontWeight: 700, fontSize: 14, fontFamily: "var(--font-heading)",
+                  }}>
+                    {resp.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: 15, color: "var(--text-primary)" }}>{resp.name}</div>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                      {resp.responseCount} item{resp.responseCount !== 1 ? "s" : ""} scored
+                    </div>
+                  </div>
+                </div>
+                <span style={{ fontSize: 18, color: "var(--text-dim)", transition: "transform 0.2s", transform: isExpanded ? "rotate(180deg)" : "none" }}>
+                  &#9662;
+                </span>
+              </div>
+            </div>
+
+            {isExpanded && (
+              <div style={{ padding: "12px 20px 20px", background: "var(--bg-card-alt)", borderRadius: "0 0 10px 10px", border: "1px solid var(--border-light)", borderTop: "none", marginTop: -1 }}>
+                <div style={{ overflowX: "auto" }}>
+                  <table style={s.table}>
+                    <thead>
+                      <tr>
+                        <th style={s.th}>Item</th>
+                        {dimKeys.map((dk) => {
+                          const dim = fwType.dimensions.find((d) => d.id === dk);
+                          return <th key={dk} style={s.thRight}>{dim?.name?.replace(/\s*\(.*\)/, "").slice(0, 15) ?? dk}</th>;
+                        })}
+                        {framework.type !== "moscow" && framework.type !== "kano" && (
+                          <th style={s.thRight}>Score</th>
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {framework.items.map((fwItem) => {
+                        const respForItem = resp.responses.find((r) => r.item_id === fwItem.id);
+                        if (!respForItem) return (
+                          <tr key={fwItem.id}>
+                            <td style={{ ...s.td, fontWeight: 600 }}>{fwItem.name}</td>
+                            <td colSpan={dimKeys.length + 1} style={{ ...s.td, color: "var(--text-dim)", fontStyle: "italic" }}>Not scored</td>
+                          </tr>
+                        );
+                        const indScore = computeScore(framework.type, respForItem.scores);
+                        return (
+                          <tr key={fwItem.id}>
+                            <td style={{ ...s.td, fontWeight: 600 }}>{fwItem.name}</td>
+                            {dimKeys.map((dk) => {
+                              const val = respForItem.scores[dk];
+                              return <td key={dk} style={s.tdRight}>{val != null ? String(val) : "-"}</td>;
+                            })}
+                            {framework.type !== "moscow" && framework.type !== "kano" && (
+                              <td style={s.tdBold}>
+                                {typeof indScore === "number" ? indScore.toFixed(framework.type === "cost-of-delay" ? 2 : 0) : "-"}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Compare to average */}
+                {framework.type !== "moscow" && framework.type !== "kano" && (
+                  <div style={{ marginTop: 16, padding: "12px 16px", background: "var(--bg-page)", borderRadius: 8, border: "1px solid var(--border-light)" }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 }}>
+                      vs. Group Average
+                    </div>
+                    <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                      {framework.items.map((fwItem) => {
+                        const agg = items.find((it) => it.id === fwItem.id);
+                        const respForItem = resp.responses.find((r) => r.item_id === fwItem.id);
+                        if (!agg || !respForItem) return null;
+                        const indScore = computeScore(framework.type, respForItem.scores);
+                        if (typeof indScore !== "number" || agg.compositeScore === null) return null;
+                        const diff = indScore - agg.compositeScore;
+                        const pct = agg.compositeScore !== 0 ? (diff / agg.compositeScore) * 100 : 0;
+                        const isAbove = diff > 0;
+                        return (
+                          <div key={fwItem.id} style={{ fontSize: 13, color: "var(--text-primary)" }}>
+                            <span style={{ fontWeight: 600 }}>{fwItem.name}:</span>{" "}
+                            <span style={{ color: isAbove ? "#16A34A" : diff < 0 ? "#DC2626" : "var(--text-muted)", fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                              {isAbove ? "+" : ""}{pct.toFixed(0)}%
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ResponseDetailView({
+  items,
+  framework,
+  respondents,
+}: {
+  items: AggregatedItem[];
+  framework: FrameworkResultsViewProps["framework"];
+  respondents: RespondentSummary[];
+}) {
+  const fwType = FRAMEWORK_TYPES[framework.type];
+  const dimKeys = fwType.dimensions.map((d) => d.id);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {framework.items.map((fwItem) => {
+        const agg = items.find((it) => it.id === fwItem.id);
+        if (!agg) return null;
+
+        return (
+          <Card key={fwItem.id}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <h3 style={{ ...s.sectionTitle, margin: 0 }}>{fwItem.name}</h3>
+              {agg.compositeScore !== null && (
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: 18, fontWeight: 700, color: "var(--brand-blue)" }}>
+                  {agg.compositeScore.toFixed(framework.type === "cost-of-delay" ? 2 : 0)}
+                </span>
+              )}
+              {agg.category && (
+                <span style={{
+                  ...s.badge,
+                  fontSize: 13,
+                  padding: "4px 14px",
+                  background: (framework.type === "moscow" ? MOSCOW_COLORS[agg.category]?.bg : KANO_COLORS[agg.category]?.bg) || "var(--bg-card-alt)",
+                  color: (framework.type === "moscow" ? MOSCOW_COLORS[agg.category]?.text : KANO_COLORS[agg.category]?.text) || "var(--text-primary)",
+                }}>
+                  {agg.category}
+                </span>
+              )}
+            </div>
+
+            <div style={{ overflowX: "auto" }}>
+              <table style={s.table}>
+                <thead>
+                  <tr>
+                    <th style={s.th}>Respondent</th>
+                    {dimKeys.map((dk) => {
+                      const dim = fwType.dimensions.find((d) => d.id === dk);
+                      return <th key={dk} style={s.thRight}>{dim?.name?.replace(/\s*\(.*\)/, "").slice(0, 15) ?? dk}</th>;
+                    })}
+                    {framework.type !== "moscow" && framework.type !== "kano" && (
+                      <th style={s.thRight}>Score</th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody>
+                  {respondents.map((resp) => {
+                    const r = resp.responses.find((rr) => rr.item_id === fwItem.id);
+                    if (!r) return null;
+                    const indScore = computeScore(framework.type, r.scores);
+                    return (
+                      <tr key={resp.name}>
+                        <td style={s.td}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <div style={{
+                              width: 24, height: 24, borderRadius: "50%", background: "var(--brand-blue)",
+                              display: "flex", alignItems: "center", justifyContent: "center",
+                              color: "#fff", fontWeight: 700, fontSize: 10, flexShrink: 0,
+                            }}>
+                              {resp.name.charAt(0).toUpperCase()}
+                            </div>
+                            <span style={{ fontWeight: 500 }}>{resp.name}</span>
+                          </div>
+                        </td>
+                        {dimKeys.map((dk) => {
+                          const val = r.scores[dk];
+                          return <td key={dk} style={s.tdRight}>{val != null ? String(val) : "-"}</td>;
+                        })}
+                        {framework.type !== "moscow" && framework.type !== "kano" && (
+                          <td style={s.tdBold}>
+                            {typeof indScore === "number" ? indScore.toFixed(framework.type === "cost-of-delay" ? 2 : 0) : "-"}
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                  {/* Average row */}
+                  <tr style={{ background: "var(--bg-card-alt)" }}>
+                    <td style={{ ...s.td, fontWeight: 700, fontSize: 12, textTransform: "uppercase" as const, letterSpacing: 0.5, color: "var(--text-muted)" }}>
+                      Average
+                    </td>
+                    {dimKeys.map((dk) => (
+                      <td key={dk} style={{ ...s.tdRight, fontWeight: 700 }}>{agg.avgScores[dk]?.toFixed(1)}</td>
+                    ))}
+                    {framework.type !== "moscow" && framework.type !== "kano" && (
+                      <td style={{ ...s.tdBold, color: "var(--brand-blue)" }}>
+                        {agg.compositeScore?.toFixed(framework.type === "cost-of-delay" ? 2 : 0)}
+                      </td>
+                    )}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        );
+      })}
     </div>
   );
 }
@@ -343,7 +786,7 @@ function QuadrantView({ items, type }: { items: AggregatedItem[]; type: "value-e
   );
 }
 
-function ICETable({ items }: { items: AggregatedItem[] }) {
+function ICETable({ items, responses }: { items: AggregatedItem[]; responses: RawResponse[] }) {
   const sorted = [...items].sort((a, b) => (b.compositeScore ?? 0) - (a.compositeScore ?? 0));
 
   return (
@@ -359,6 +802,7 @@ function ICETable({ items }: { items: AggregatedItem[] }) {
               <th style={s.thRight}>Confidence</th>
               <th style={s.thRight}>Ease</th>
               <th style={s.thRight}>ICE Score</th>
+              <th style={s.thRight}>Responses</th>
             </tr>
           </thead>
           <tbody>
@@ -370,6 +814,7 @@ function ICETable({ items }: { items: AggregatedItem[] }) {
                 <td style={s.tdRight}>{item.avgScores.confidence?.toFixed(1)}</td>
                 <td style={s.tdRight}>{item.avgScores.ease?.toFixed(1)}</td>
                 <td style={s.tdBold}>{item.compositeScore?.toFixed(0)}</td>
+                <td style={s.tdRight}>{item.responseCount}</td>
               </tr>
             ))}
           </tbody>
@@ -379,7 +824,7 @@ function ICETable({ items }: { items: AggregatedItem[] }) {
   );
 }
 
-function RICETable({ items }: { items: AggregatedItem[] }) {
+function RICETable({ items, responses }: { items: AggregatedItem[]; responses: RawResponse[] }) {
   const sorted = [...items].sort((a, b) => (b.compositeScore ?? 0) - (a.compositeScore ?? 0));
 
   return (
@@ -396,6 +841,7 @@ function RICETable({ items }: { items: AggregatedItem[] }) {
               <th style={s.thRight}>Conf %</th>
               <th style={s.thRight}>Effort</th>
               <th style={s.thRight}>RICE</th>
+              <th style={s.thRight}>Responses</th>
             </tr>
           </thead>
           <tbody>
@@ -408,6 +854,7 @@ function RICETable({ items }: { items: AggregatedItem[] }) {
                 <td style={s.tdRight}>{item.avgScores.confidence?.toFixed(0)}%</td>
                 <td style={s.tdRight}>{item.avgScores.effort?.toFixed(1)}</td>
                 <td style={s.tdBold}>{item.compositeScore?.toFixed(1)}</td>
+                <td style={s.tdRight}>{item.responseCount}</td>
               </tr>
             ))}
           </tbody>
@@ -417,7 +864,7 @@ function RICETable({ items }: { items: AggregatedItem[] }) {
   );
 }
 
-function MoSCoWView({ items }: { items: AggregatedItem[] }) {
+function MoSCoWView({ items, responses }: { items: AggregatedItem[]; responses: RawResponse[] }) {
   const buckets: Record<string, AggregatedItem[]> = { Must: [], Should: [], Could: [], "Won't": [] };
   for (const item of items) {
     const cat = item.category || "Could";
@@ -456,7 +903,7 @@ function MoSCoWView({ items }: { items: AggregatedItem[] }) {
   );
 }
 
-function KanoView({ items }: { items: AggregatedItem[] }) {
+function KanoView({ items, responses }: { items: AggregatedItem[]; responses: RawResponse[] }) {
   const categories = ["Must-be", "One-dimensional", "Attractive", "Indifferent", "Reverse", "Questionable"];
   const grouped: Record<string, AggregatedItem[]> = {};
   for (const cat of categories) grouped[cat] = [];
@@ -495,7 +942,7 @@ function KanoView({ items }: { items: AggregatedItem[] }) {
   );
 }
 
-function CostOfDelayTable({ items }: { items: AggregatedItem[] }) {
+function CostOfDelayTable({ items, responses }: { items: AggregatedItem[]; responses: RawResponse[] }) {
   const sorted = [...items].sort((a, b) => (b.compositeScore ?? 0) - (a.compositeScore ?? 0));
 
   return (
@@ -513,6 +960,7 @@ function CostOfDelayTable({ items }: { items: AggregatedItem[] }) {
               <th style={s.thRight}>CoD</th>
               <th style={s.thRight}>Duration</th>
               <th style={s.thRight}>WSJF</th>
+              <th style={s.thRight}>Responses</th>
             </tr>
           </thead>
           <tbody>
@@ -528,6 +976,7 @@ function CostOfDelayTable({ items }: { items: AggregatedItem[] }) {
                   <td style={s.tdRight}>{cod.toFixed(1)}</td>
                   <td style={s.tdRight}>{item.avgScores.duration?.toFixed(1)}w</td>
                   <td style={s.tdBold}>{item.compositeScore?.toFixed(2)}</td>
+                  <td style={s.tdRight}>{item.responseCount}</td>
                 </tr>
               );
             })}
