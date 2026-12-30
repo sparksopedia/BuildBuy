@@ -31,6 +31,12 @@ export async function POST(req: NextRequest) {
   const name = respondentName?.trim() || session?.name || "Anonymous";
   const userId = session?.userId || null;
 
+  await sql`
+    DELETE FROM framework_responses
+    WHERE framework_id = ${frameworkId}
+      AND LOWER(respondent_name) = LOWER(${name})
+  `;
+
   for (const entry of itemScores) {
     const { itemId, scores } = entry;
     if (!itemId || !scores) continue;
