@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
 
   const rubrics = await sql`
     SELECT r.id, r.title, r.description, r.org, r.dimensions, r.scale,
-           r.created_at, r.has_password,
+           r.created_at, (r.password_hash IS NOT NULL) AS has_password,
            (SELECT COUNT(*)::int FROM responses WHERE rubric_id = r.id) AS response_count
     FROM rubrics r
     WHERE r.user_id = ${session.userId}
