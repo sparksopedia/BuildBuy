@@ -111,7 +111,7 @@ export default function FrameworkEvaluateView({ framework, onNavigate }: Framewo
             </div>
           </Card>
         </div>
-        <Footer onContact={() => onNavigate("contact")} />
+        <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
       </div>
     );
   }
@@ -222,7 +222,7 @@ export default function FrameworkEvaluateView({ framework, onNavigate }: Framewo
           </button>
         </div>
       </div>
-      <Footer onContact={() => onNavigate("contact")} />
+      <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
     </div>
   );
 }

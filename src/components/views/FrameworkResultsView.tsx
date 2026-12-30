@@ -231,7 +231,7 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
         </>
       )}
 
-      <Footer onContact={() => onNavigate("contact")} />
+      <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
     </div>
   );
 }

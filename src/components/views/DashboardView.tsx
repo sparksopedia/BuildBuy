@@ -322,7 +322,7 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
         <SettingsPanel user={user} onUserUpdate={onUserUpdate} />
       )}
 
-      <Footer onContact={() => onNavigate("contact")} />
+      <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
     </div>
   );
 }

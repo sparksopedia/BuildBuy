@@ -796,7 +796,7 @@ export default function ResultsView({
           </>
         )}
       </div>
-      <Footer onContact={() => onNavigate("contact")} />
+      <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
     </div>
   );
 }

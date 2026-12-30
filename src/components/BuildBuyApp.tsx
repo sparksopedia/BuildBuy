@@ -11,6 +11,8 @@ import DashboardView from "@/components/views/DashboardView";
 import FrameworkCreateView from "@/components/views/FrameworkCreateView";
 import FrameworkEvaluateView from "@/components/views/FrameworkEvaluateView";
 import FrameworkResultsView from "@/components/views/FrameworkResultsView";
+import PrivacyView from "@/components/views/PrivacyView";
+import TermsView from "@/components/views/TermsView";
 import { TextInput } from "@/components/Primitives";
 import { getRubric, getResponses, verifyRubricPassword } from "@/lib/data";
 import type { Rubric, EvalResponse } from "@/lib/constants";
@@ -23,7 +25,8 @@ interface User {
 
 type View = "home" | "create" | "evaluate" | "evaluate-as-author" | "results" | "contact"
   | "login" | "register" | "forgot-password" | "reset-password" | "dashboard"
-  | "framework-create" | "framework-evaluate" | "framework-results";
+  | "framework-create" | "framework-evaluate" | "framework-results"
+  | "privacy" | "terms";
 
 function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "mine"; token?: string } {
   const h = hash.replace(/^#\/?/, "");
@@ -48,6 +51,8 @@ function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "m
     return code ? { view: "framework-results" as View, code } : { view: "home" };
   }
   if (h === "framework-create") return { view: "framework-create" };
+  if (h === "privacy") return { view: "privacy" };
+  if (h === "terms") return { view: "terms" };
   if (h === "create") return { view: "create" };
   if (h === "my-rubrics") return { view: "home", tab: "mine" };
   if (h === "contact") return { view: "contact" };
@@ -83,6 +88,10 @@ function toHash(view: View, rubricId?: string): string {
       return rubricId ? `#framework-evaluate/${rubricId}` : "";
     case "framework-results":
       return rubricId ? `#framework-results/${rubricId}` : "";
+    case "privacy":
+      return "#privacy";
+    case "terms":
+      return "#terms";
     default:
       return "";
   }
@@ -126,7 +135,7 @@ export default function BuildBuyApp() {
         return;
       }
 
-      if (route.view === "login" || route.view === "register" || route.view === "forgot-password" || route.view === "dashboard" || route.view === "framework-create") {
+      if (route.view === "login" || route.view === "register" || route.view === "forgot-password" || route.view === "dashboard" || route.view === "framework-create" || route.view === "privacy" || route.view === "terms") {
         setView(route.view);
         return;
       }
@@ -465,6 +474,12 @@ export default function BuildBuyApp() {
   }
   if (view === "framework-results" && framework) {
     return <FrameworkResultsView framework={framework} onNavigate={handleNavigate} />;
+  }
+  if (view === "privacy") {
+    return <PrivacyView onNavigate={handleNavigate} />;
+  }
+  if (view === "terms") {
+    return <TermsView onNavigate={handleNavigate} />;
   }
 
   if (routeLoading) {

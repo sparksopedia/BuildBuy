@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
 import Analytics from "@/components/Analytics";
 import ThemeProvider from "@/components/ThemeProvider";
+import CookieConsent from "@/components/CookieConsent";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -249,9 +250,13 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
+        <a href="#main-content" className="skip-link">Skip to main content</a>
         <ThemeProvider>
-          {children}
+          <main id="main-content">
+            {children}
+          </main>
           <Analytics />
+          <CookieConsent />
         </ThemeProvider>
       </body>
     </html>

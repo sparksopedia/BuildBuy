@@ -796,7 +796,7 @@ export default function HomeView({ onNavigate, onRubricLoaded, initialTab = "joi
             </a>
           </div>
 
-          <Footer onContact={() => onNavigate("contact")} />
+          <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
         </div>
       </div>
 

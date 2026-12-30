@@ -216,7 +216,7 @@ export default function ContactView({ onNavigate }: ContactViewProps) {
           </Card>
         )}
 
-        <Footer onContact={() => {}} />
+        <Footer onContact={() => {}} onNavigate={onNavigate} />
       </div>
     </div>
   );

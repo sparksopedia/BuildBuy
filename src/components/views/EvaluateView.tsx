@@ -317,7 +317,7 @@ export default function EvaluateView({
             </div>
           </Card>
         )}
-        <Footer onContact={() => onNavigate("contact")} />
+        <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
       </div>
     </div>
   );

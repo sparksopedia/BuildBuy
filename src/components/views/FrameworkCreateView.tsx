@@ -141,7 +141,7 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
             </div>
           </Card>
         </div>
-        <Footer onContact={() => onNavigate("contact")} />
+        <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
       </div>
     );
   }
@@ -296,7 +296,7 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
           </>
         )}
       </div>
-      <Footer onContact={() => onNavigate("contact")} />
+      <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
     </div>
   );
 }
