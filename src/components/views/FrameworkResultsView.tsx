@@ -17,6 +17,7 @@ interface RawResponse {
   item_id: string;
   item_name: string;
   respondent_name: string;
+  respondent_role?: string;
   scores: Record<string, number | string>;
 }
 
@@ -44,6 +45,7 @@ interface AggregatedItem {
 
 interface RespondentSummary {
   name: string;
+  role?: string;
   responseCount: number;
   responses: RawResponse[];
 }
@@ -160,13 +162,16 @@ function aggregateItems(
 
 function getRespondents(responses: RawResponse[]): RespondentSummary[] {
   const map = new Map<string, RawResponse[]>();
+  const roles = new Map<string, string>();
   for (const r of responses) {
     const existing = map.get(r.respondent_name) || [];
     existing.push(r);
     map.set(r.respondent_name, existing);
+    if (r.respondent_role) roles.set(r.respondent_name, r.respondent_role);
   }
   return Array.from(map.entries()).map(([name, resps]) => ({
     name,
+    role: roles.get(name),
     responseCount: resps.length,
     responses: resps,
   }));
@@ -180,6 +185,7 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>("summary");
   const [expandedRespondent, setExpandedRespondent] = useState<string | null>(null);
+  const [filterDept, setFilterDept] = useState<string>("all");
 
   const fwType = FRAMEWORK_TYPES[framework.type];
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#framework-evaluate/${framework.id}` : "";
@@ -198,9 +204,16 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
 
   useEffect(() => { loadResponses(); }, [loadResponses]);
 
-  const items = aggregateItems(framework.items, responses, framework.type);
-  const respondents = getRespondents(responses);
-  const respondentNames = new Set(responses.map((r) => r.respondent_name));
+  const allRespondents = getRespondents(responses);
+  const allDepts = Array.from(new Set(allRespondents.map((r) => r.role).filter(Boolean))) as string[];
+
+  const filteredResponses = filterDept === "all"
+    ? responses
+    : responses.filter((r) => r.respondent_role === filterDept);
+
+  const items = aggregateItems(framework.items, filteredResponses, framework.type);
+  const respondents = getRespondents(filteredResponses);
+  const respondentNames = new Set(filteredResponses.map((r) => r.respondent_name));
 
   function copyShareLink() {
     navigator.clipboard.writeText(shareUrl);
@@ -279,6 +292,46 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
         </Card>
       ) : (
         <>
+          {/* Department filter */}
+          {allDepts.length > 0 && (
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: 0.5 }}>
+                Filter by Department:
+              </span>
+              <button
+                onClick={() => setFilterDept("all")}
+                style={{
+                  padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: "pointer",
+                  border: filterDept === "all" ? "2px solid var(--brand-blue)" : "1px solid var(--border-default)",
+                  background: filterDept === "all" ? "var(--brand-blue)" : "var(--bg-card)",
+                  color: filterDept === "all" ? "#fff" : "var(--text-primary)",
+                  fontFamily: "var(--font-body)",
+                }}
+              >
+                All ({allRespondents.length})
+              </button>
+              {allDepts.map((dept) => {
+                const count = allRespondents.filter((r) => r.role === dept).length;
+                const isActive = filterDept === dept;
+                return (
+                  <button
+                    key={dept}
+                    onClick={() => setFilterDept(dept)}
+                    style={{
+                      padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: "pointer",
+                      border: isActive ? "2px solid var(--brand-blue)" : "1px solid var(--border-default)",
+                      background: isActive ? "var(--brand-blue)" : "var(--bg-card)",
+                      color: isActive ? "#fff" : "var(--text-primary)",
+                      fontFamily: "var(--font-body)",
+                    }}
+                  >
+                    {dept} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div style={s.tabRow}>
             {tabs.map((tab) => (
               <button
@@ -359,53 +412,30 @@ function CumulativeReport({
       {framework.type === "kano" && <KanoView items={items} responses={responses} />}
       {framework.type === "cost-of-delay" && <CostOfDelayTable items={items} responses={responses} />}
 
-      {/* Variance Analysis for numeric frameworks */}
+      {/* Agreement Visualization for numeric frameworks */}
       {framework.type !== "moscow" && framework.type !== "kano" && items.length > 0 && (
-        <Card>
-          <h3 style={s.sectionTitle}>Score Variance by Item</h3>
-          <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 16px" }}>
-            Higher standard deviation indicates less consensus among respondents.
-          </p>
-          <div style={{ overflowX: "auto" }}>
-            <table style={s.table}>
-              <thead>
-                <tr>
-                  <th style={s.th}>Item</th>
-                  {dimKeys.map((dk) => {
-                    const dim = fwType.dimensions.find((d) => d.id === dk);
-                    return (
-                      <th key={dk} style={s.thRight}>
-                        {dim?.name?.replace(/\s*\(.*\)/, "").slice(0, 12)} SD
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.id}>
-                    <td style={{ ...s.td, fontWeight: 600 }}>{item.name}</td>
-                    {dimKeys.map((dk) => {
-                      const vals = item.rawResponses
-                        .map((r) => {
-                          const v = r.scores[dk];
-                          return typeof v === "number" ? v : parseFloat(v as string);
-                        })
-                        .filter((v) => !isNaN(v));
-                      const sd = stdDev(vals);
-                      const isHigh = sd > 2;
-                      return (
-                        <td key={dk} style={{ ...s.tdRight, color: isHigh ? "#DC2626" : "var(--text-primary)" }}>
-                          {sd.toFixed(2)}{isHigh ? " !" : ""}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+        <>
+          <AgreementChart items={items} dimKeys={dimKeys} fwType={fwType} />
+          <ScoreDistributionChart items={items} dimKeys={dimKeys} fwType={fwType} />
+        </>
+      )}
+
+      {/* Heat Map for numeric frameworks */}
+      {framework.type !== "moscow" && framework.type !== "kano" && items.length > 0 && respondents.length >= 2 && (
+        <AgreementHeatMap items={items} dimKeys={dimKeys} fwType={fwType} respondents={respondents} />
+      )}
+
+      {/* Vote Distribution for categorical frameworks */}
+      {framework.type === "moscow" && items.length > 0 && (
+        <VoteDistributionChart items={items} categories={["Must", "Should", "Could", "Won't"]} colors={MOSCOW_COLORS} />
+      )}
+      {framework.type === "kano" && items.length > 0 && (
+        <VoteDistributionChart
+          items={items}
+          categories={["Must-be", "One-dimensional", "Attractive", "Indifferent", "Reverse", "Questionable"]}
+          colors={KANO_COLORS}
+          type="kano"
+        />
       )}
     </div>
   );
@@ -491,7 +521,14 @@ function RespondentsView({
                     {resp.name.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: 15, color: "var(--text-primary)" }}>{resp.name}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontWeight: 600, fontSize: 15, color: "var(--text-primary)" }}>{resp.name}</span>
+                      {resp.role && (
+                        <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 10, background: "var(--bg-card-alt)", color: "var(--text-muted)", border: "1px solid var(--border-light)" }}>
+                          {resp.role}
+                        </span>
+                      )}
+                    </div>
                     <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                       {resp.responseCount} item{resp.responseCount !== 1 ? "s" : ""} scored
                     </div>
@@ -691,6 +728,398 @@ function ResponseDetailView({
         );
       })}
     </div>
+  );
+}
+
+function AgreementChart({
+  items,
+  dimKeys,
+  fwType,
+}: {
+  items: AggregatedItem[];
+  dimKeys: string[];
+  fwType: (typeof FRAMEWORK_TYPES)[FrameworkType];
+}) {
+  const itemData = items.map((item) => {
+    const dimSDs = dimKeys.map((dk) => {
+      const vals = item.rawResponses
+        .map((r) => { const v = r.scores[dk]; return typeof v === "number" ? v : parseFloat(v as string); })
+        .filter((v) => !isNaN(v));
+      return vals.length >= 2 ? stdDev(vals) : 0;
+    });
+    const avgItemSD = dimSDs.length > 0 ? avg(dimSDs) : 0;
+    return { name: item.name, avgSD: avgItemSD, dimSDs };
+  });
+
+  const maxSD = Math.max(...itemData.map((d) => d.avgSD), 1);
+  const barW = 280;
+
+  function sdColor(sd: number): string {
+    if (sd < 1) return "#16A34A";
+    if (sd < 2) return "#D97706";
+    return "#DC2626";
+  }
+  function sdLabel(sd: number): string {
+    if (sd < 1) return "High Agreement";
+    if (sd < 2) return "Moderate";
+    return "Low Agreement";
+  }
+
+  return (
+    <Card>
+      <h3 style={s.sectionTitle}>Agreement by Item</h3>
+      <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 20px" }}>
+        Average standard deviation across dimensions. Lower = more consensus.
+      </p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        {itemData.map((d) => (
+          <div key={d.name} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ width: 120, fontSize: 13, fontWeight: 600, color: "var(--text-primary)", textAlign: "right", flexShrink: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {d.name}
+            </div>
+            <div style={{ flex: 1, maxWidth: barW, position: "relative", height: 28 }}>
+              <div style={{ position: "absolute", inset: 0, background: "var(--bg-card-alt)", borderRadius: 6, border: "1px solid var(--border-light)" }} />
+              <div style={{
+                position: "absolute", left: 0, top: 0, bottom: 0,
+                width: `${Math.max((d.avgSD / maxSD) * 100, 4)}%`,
+                background: sdColor(d.avgSD),
+                borderRadius: 6,
+                opacity: 0.8,
+                transition: "width 0.4s ease",
+              }} />
+              <div style={{ position: "absolute", left: 8, top: 0, bottom: 0, display: "flex", alignItems: "center", fontSize: 12, fontWeight: 700, color: d.avgSD / maxSD > 0.15 ? "#fff" : "var(--text-primary)", fontFamily: "var(--font-mono)" }}>
+                {d.avgSD.toFixed(2)}
+              </div>
+            </div>
+            <span style={{ fontSize: 11, fontWeight: 600, color: sdColor(d.avgSD), minWidth: 100, flexShrink: 0 }}>
+              {sdLabel(d.avgSD)}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 20, marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border-light)" }}>
+        <span style={{ fontSize: 11, color: "#16A34A", fontWeight: 600 }}>&#9679; SD &lt; 1.0 High</span>
+        <span style={{ fontSize: 11, color: "#D97706", fontWeight: 600 }}>&#9679; SD 1.0–2.0 Moderate</span>
+        <span style={{ fontSize: 11, color: "#DC2626", fontWeight: 600 }}>&#9679; SD &gt; 2.0 Low</span>
+      </div>
+    </Card>
+  );
+}
+
+function ScoreDistributionChart({
+  items,
+  dimKeys,
+  fwType,
+}: {
+  items: AggregatedItem[];
+  dimKeys: string[];
+  fwType: (typeof FRAMEWORK_TYPES)[FrameworkType];
+}) {
+  const RESPONDENT_COLORS = ["#2563EB", "#16A34A", "#D97706", "#DC2626", "#7C3AED", "#0891B2", "#BE185D", "#65A30D"];
+
+  const allRespondents = Array.from(new Set(items.flatMap((item) => item.rawResponses.map((r) => r.respondent_name))));
+
+  return (
+    <Card>
+      <h3 style={s.sectionTitle}>Score Distribution</h3>
+      <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 20px" }}>
+        Individual scores (dots) with mean (line) and &plusmn;1 SD range (shaded). Tighter clusters = stronger agreement.
+      </p>
+      {dimKeys.map((dk) => {
+        const dim = fwType.dimensions.find((d) => d.id === dk);
+        if (!dim) return null;
+        const dimMin = "min" in dim ? (dim.min as number) : 1;
+        const dimMax = "max" in dim ? (dim.max as number) : 10;
+        const range = dimMax - dimMin;
+
+        const chartW = 500;
+        const chartH = items.length * 44 + 30;
+        const padL = 110;
+        const padR = 20;
+        const padT = 20;
+        const rowH = 44;
+        const plotW = chartW - padL - padR;
+
+        function toX(val: number): number {
+          return padL + ((val - dimMin) / range) * plotW;
+        }
+
+        return (
+          <div key={dk} style={{ marginBottom: 24 }}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)", marginBottom: 8 }}>
+              {dim.name?.replace(/\s*\(.*\)/, "")}
+            </div>
+            <svg viewBox={`0 0 ${chartW} ${chartH}`} style={{ width: "100%", maxWidth: chartW, height: "auto" }} role="img" aria-label={`Score distribution for ${dim.name}`}>
+              {/* Grid lines */}
+              {Array.from({ length: 6 }).map((_, i) => {
+                const val = dimMin + (range * i) / 5;
+                const x = toX(val);
+                return (
+                  <g key={i}>
+                    <line x1={x} y1={padT - 5} x2={x} y2={chartH - 5} stroke="var(--border-light)" strokeWidth={1} />
+                    <text x={x} y={padT - 8} textAnchor="middle" fontSize={10} fill="var(--text-dim)">{Math.round(val * 10) / 10}</text>
+                  </g>
+                );
+              })}
+
+              {items.map((item, rowIdx) => {
+                const y = padT + rowIdx * rowH + rowH / 2;
+                const vals = item.rawResponses
+                  .map((r) => { const v = r.scores[dk]; return typeof v === "number" ? v : parseFloat(v as string); })
+                  .filter((v) => !isNaN(v));
+                const mean = vals.length > 0 ? avg(vals) : 0;
+                const sd = vals.length >= 2 ? stdDev(vals) : 0;
+                const lo = Math.max(mean - sd, dimMin);
+                const hi = Math.min(mean + sd, dimMax);
+
+                return (
+                  <g key={item.id}>
+                    {/* Item label */}
+                    <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={12} fontWeight={600} fill="var(--text-primary)">
+                      {item.name.length > 14 ? item.name.slice(0, 13) + "…" : item.name}
+                    </text>
+                    {/* Row background */}
+                    <rect x={padL} y={y - rowH / 2 + 4} width={plotW} height={rowH - 8} rx={4} fill="var(--bg-card-alt)" opacity={0.5} />
+                    {/* SD range bar */}
+                    {sd > 0 && (
+                      <rect x={toX(lo)} y={y - 8} width={toX(hi) - toX(lo)} height={16} rx={4} fill="#2563EB" opacity={0.15} />
+                    )}
+                    {/* Mean line */}
+                    <line x1={toX(mean)} y1={y - 10} x2={toX(mean)} y2={y + 10} stroke="#2563EB" strokeWidth={2} />
+                    {/* Individual dots */}
+                    {item.rawResponses.map((r, ri) => {
+                      const v = r.scores[dk];
+                      const num = typeof v === "number" ? v : parseFloat(v as string);
+                      if (isNaN(num)) return null;
+                      const rIdx = allRespondents.indexOf(r.respondent_name);
+                      const color = RESPONDENT_COLORS[rIdx % RESPONDENT_COLORS.length];
+                      const jitter = (ri - (item.rawResponses.length - 1) / 2) * 3;
+                      return (
+                        <g key={r.id}>
+                          <circle cx={toX(num)} cy={y + jitter} r={5} fill={color} stroke="#fff" strokeWidth={1.5} opacity={0.9} />
+                          <title>{r.respondent_name}: {num}</title>
+                        </g>
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        );
+      })}
+      {/* Respondent legend */}
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", paddingTop: 12, borderTop: "1px solid var(--border-light)" }}>
+        {allRespondents.map((name, i) => (
+          <div key={name} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-primary)" }}>
+            <span style={{ width: 10, height: 10, borderRadius: "50%", background: RESPONDENT_COLORS[i % RESPONDENT_COLORS.length], display: "inline-block" }} />
+            {name}
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function AgreementHeatMap({
+  items,
+  dimKeys,
+  fwType,
+  respondents,
+}: {
+  items: AggregatedItem[];
+  dimKeys: string[];
+  fwType: (typeof FRAMEWORK_TYPES)[FrameworkType];
+  respondents: RespondentSummary[];
+}) {
+  function cellColor(sd: number): string {
+    if (sd < 0.5) return "rgba(22,163,74,0.2)";
+    if (sd < 1.0) return "rgba(22,163,74,0.1)";
+    if (sd < 1.5) return "rgba(217,119,6,0.15)";
+    if (sd < 2.0) return "rgba(217,119,6,0.25)";
+    return "rgba(220,38,38,0.25)";
+  }
+
+  function cellBorder(sd: number): string {
+    if (sd < 1.0) return "#16A34A40";
+    if (sd < 2.0) return "#D9770640";
+    return "#DC262640";
+  }
+
+  function isOutlier(val: number, mean: number, sd: number): boolean {
+    return sd > 0 && Math.abs(val - mean) > 1.5 * sd;
+  }
+
+  return (
+    <Card>
+      <h3 style={s.sectionTitle}>Agreement Heat Map</h3>
+      <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 20px" }}>
+        Cell shade reflects agreement (green = tight, amber = moderate, red = spread).
+        Circled scores are outliers (&gt;1.5 SD from the mean).
+      </p>
+      <div style={{ overflowX: "auto" }}>
+        <table style={{ ...s.table, fontSize: 12 }}>
+          <thead>
+            <tr>
+              <th style={{ ...s.th, minWidth: 100 }}>Item</th>
+              <th style={s.th}>Dimension</th>
+              {respondents.map((r) => (
+                <th key={r.name} style={{ ...s.th, textAlign: "center", minWidth: 60 }}>{r.name}</th>
+              ))}
+              <th style={{ ...s.th, textAlign: "center" }}>Avg</th>
+              <th style={{ ...s.th, textAlign: "center" }}>SD</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) =>
+              dimKeys.map((dk, dIdx) => {
+                const dim = fwType.dimensions.find((d) => d.id === dk);
+                const vals = item.rawResponses
+                  .map((r) => { const v = r.scores[dk]; return typeof v === "number" ? v : parseFloat(v as string); })
+                  .filter((v) => !isNaN(v));
+                const mean = vals.length > 0 ? avg(vals) : 0;
+                const sd = vals.length >= 2 ? stdDev(vals) : 0;
+                const bg = cellColor(sd);
+                const border = cellBorder(sd);
+
+                return (
+                  <tr key={`${item.id}-${dk}`} style={{ background: bg }}>
+                    {dIdx === 0 && (
+                      <td style={{ ...s.td, fontWeight: 600, verticalAlign: "top", borderLeft: `3px solid ${border}` }} rowSpan={dimKeys.length}>
+                        {item.name}
+                      </td>
+                    )}
+                    <td style={{ ...s.td, fontSize: 11, color: "var(--text-muted)" }}>
+                      {dim?.name?.replace(/\s*\(.*\)/, "").slice(0, 15) ?? dk}
+                    </td>
+                    {respondents.map((resp) => {
+                      const r = resp.responses.find((rr) => rr.item_id === item.id);
+                      const rawVal = r?.scores[dk];
+                      const num = rawVal != null ? (typeof rawVal === "number" ? rawVal : parseFloat(rawVal as string)) : NaN;
+                      const outlier = !isNaN(num) && isOutlier(num, mean, sd);
+                      return (
+                        <td key={resp.name} style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 13, position: "relative" }}>
+                          {isNaN(num) ? (
+                            <span style={{ color: "var(--text-dim)" }}>–</span>
+                          ) : (
+                            <span style={{
+                              fontWeight: outlier ? 700 : 400,
+                              color: outlier ? "#DC2626" : "var(--text-primary)",
+                              ...(outlier ? {
+                                display: "inline-flex", alignItems: "center", justifyContent: "center",
+                                width: 28, height: 28, borderRadius: "50%",
+                                border: "2px solid #DC2626", background: "rgba(220,38,38,0.08)",
+                              } : {}),
+                            }}>
+                              {num}
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontWeight: 700, fontSize: 13 }}>
+                      {mean.toFixed(1)}
+                    </td>
+                    <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 600, color: sd < 1 ? "#16A34A" : sd < 2 ? "#D97706" : "#DC2626" }}>
+                      {sd.toFixed(2)}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div style={{ display: "flex", gap: 20, marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--border-light)", flexWrap: "wrap" }}>
+        <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>
+          <span style={{ width: 16, height: 16, borderRadius: 3, background: "rgba(22,163,74,0.2)", border: "1px solid #16A34A40" }} />
+          <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>High Agreement</span>
+        </span>
+        <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>
+          <span style={{ width: 16, height: 16, borderRadius: 3, background: "rgba(217,119,6,0.2)", border: "1px solid #D9770640" }} />
+          <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>Moderate</span>
+        </span>
+        <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>
+          <span style={{ width: 16, height: 16, borderRadius: 3, background: "rgba(220,38,38,0.25)", border: "1px solid #DC262640" }} />
+          <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>Low Agreement</span>
+        </span>
+        <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>
+          <span style={{ width: 20, height: 20, borderRadius: "50%", border: "2px solid #DC2626", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 700, color: "#DC2626" }}>5</span>
+          <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>Outlier</span>
+        </span>
+      </div>
+    </Card>
+  );
+}
+
+function VoteDistributionChart({
+  items,
+  categories,
+  colors,
+  type,
+}: {
+  items: AggregatedItem[];
+  categories: string[];
+  colors: Record<string, { bg: string; text: string }>;
+  type?: string;
+}) {
+  const itemVotes = items.map((item) => {
+    const votes: Record<string, number> = {};
+    for (const cat of categories) votes[cat] = 0;
+    for (const r of item.rawResponses) {
+      const key = type === "kano" ? String(computeScore("kano", r.scores)) : (r.scores.priority as string);
+      if (key && votes[key] !== undefined) votes[key]++;
+    }
+    const total = Object.values(votes).reduce((a, b) => a + b, 0);
+    return { name: item.name, votes, total };
+  });
+
+  return (
+    <Card>
+      <h3 style={s.sectionTitle}>Vote Distribution</h3>
+      <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 20px" }}>
+        How respondents categorized each item. Wider bars = more votes for that category.
+      </p>
+      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        {itemVotes.map((d) => (
+          <div key={d.name}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>{d.name}</div>
+            <div style={{ display: "flex", height: 28, borderRadius: 6, overflow: "hidden", border: "1px solid var(--border-light)" }}>
+              {categories.map((cat) => {
+                const pct = d.total > 0 ? (d.votes[cat] / d.total) * 100 : 0;
+                if (pct === 0) return null;
+                const c = colors[cat] || { bg: "#E5E7EB", text: "#374151" };
+                return (
+                  <div
+                    key={cat}
+                    style={{
+                      width: `${pct}%`, minWidth: pct > 0 ? 24 : 0,
+                      background: c.text, display: "flex", alignItems: "center", justifyContent: "center",
+                      fontSize: 10, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", padding: "0 4px",
+                      transition: "width 0.4s ease",
+                    }}
+                    title={`${cat}: ${d.votes[cat]} vote${d.votes[cat] !== 1 ? "s" : ""} (${pct.toFixed(0)}%)`}
+                  >
+                    {pct >= 15 ? cat : ""}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--border-light)" }}>
+        {categories.map((cat) => {
+          const c = colors[cat] || { bg: "#E5E7EB", text: "#374151" };
+          return (
+            <span key={cat} style={{ fontSize: 11, fontWeight: 600, color: c.text, display: "flex", alignItems: "center", gap: 4 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: c.text, display: "inline-block" }} />
+              {cat}
+            </span>
+          );
+        })}
+      </div>
+    </Card>
   );
 }
 

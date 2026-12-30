@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Card, FieldLabel, TextInput } from "@/components/Primitives";
 import Footer from "@/components/Footer";
 import { FRAMEWORK_TYPES, type FrameworkType, computeScore } from "@/lib/framework-types";
+import { STAKEHOLDER_ROLES } from "@/lib/constants";
 
 interface FrameworkItem {
   id: string;
@@ -28,6 +29,7 @@ type Scores = Record<string, Record<string, number | string>>;
 export default function FrameworkEvaluateView({ framework, onNavigate }: FrameworkEvaluateViewProps) {
   const typeDef = FRAMEWORK_TYPES[framework.type];
   const [name, setName] = useState("");
+  const [role, setRole] = useState("");
   const [scores, setScores] = useState<Scores>(() => {
     const init: Scores = {};
     for (const item of framework.items) {
@@ -73,6 +75,7 @@ export default function FrameworkEvaluateView({ framework, onNavigate }: Framewo
         body: JSON.stringify({
           frameworkId: framework.id,
           respondentName: name.trim(),
+          respondentRole: role,
           itemScores,
         }),
       });
@@ -150,7 +153,7 @@ export default function FrameworkEvaluateView({ framework, onNavigate }: Framewo
           )}
         </div>
 
-        {/* Name input */}
+        {/* Name and Role */}
         <Card>
           <FieldLabel>Your Name</FieldLabel>
           <TextInput
@@ -158,8 +161,27 @@ export default function FrameworkEvaluateView({ framework, onNavigate }: Framewo
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
             placeholder="Enter your name"
             autoComplete="name"
-            style={{ marginBottom: 0 }}
+            style={{ marginBottom: 16 }}
           />
+          <FieldLabel>
+            Your Role / Department{" "}
+            <span style={{ fontWeight: 400, color: "var(--text-dim)", fontSize: 11 }}>(optional)</span>
+          </FieldLabel>
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            style={{
+              width: "100%", padding: "10px 12px", borderRadius: 8, fontSize: 14,
+              border: "1px solid var(--border-default)", background: "var(--bg-input)",
+              color: role ? "var(--text-primary)" : "var(--text-muted)",
+              fontFamily: "var(--font-body)", cursor: "pointer",
+            }}
+          >
+            <option value="">Select your department…</option>
+            {STAKEHOLDER_ROLES.map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
         </Card>
 
         {/* Instructions */}
