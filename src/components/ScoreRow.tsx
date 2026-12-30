@@ -24,7 +24,7 @@ function NAButton({ active, onClick }: { active: boolean; onClick: () => void })
         background: "var(--bg-card)",
         fontSize: 11,
         fontWeight: 700,
-        color: active ? "var(--text-secondary)" : "var(--text-dim)",
+        color: active ? "var(--text-secondary)" : "var(--text-muted)",
         letterSpacing: 0.5,
         marginRight: 6,
         transition: "all 0.12s",
@@ -290,7 +290,7 @@ export default function ScoreRow({ dim, index, scale, value, onChange }: ScoreRo
           <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text-primary)", marginBottom: 3 }}>
             {dim.name}
           </div>
-          <div style={{ fontSize: 12, color: "var(--text-dim)", lineHeight: 1.5 }}>{dim.desc}</div>
+          <div style={{ fontSize: 12, color: "var(--text-muted)", lineHeight: 1.5 }}>{dim.desc}</div>
         </div>
       </div>
       <div
