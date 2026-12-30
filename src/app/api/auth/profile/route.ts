@@ -4,13 +4,22 @@ import { getSessionFromRequest, createUserSessionToken } from "@/lib/user-auth";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { validatePassword } from "@/lib/validation";
 
+export async function GET(req: NextRequest) {
+  const session = getSessionFromRequest(req.headers.get("cookie"));
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const [row] = await sql`SELECT marketing_opt_in FROM users WHERE id = ${session.userId}`;
+  return NextResponse.json({ marketingOptIn: row?.marketing_opt_in ?? false });
+}
+
 export async function PUT(req: NextRequest) {
   const session = getSessionFromRequest(req.headers.get("cookie"));
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { name, currentPassword, newPassword } = await req.json();
+  const { name, currentPassword, newPassword, marketingOptIn } = await req.json();
 
   if (newPassword) {
     if (!currentPassword) {
@@ -40,6 +49,10 @@ export async function PUT(req: NextRequest) {
 
     const hash = hashPassword(newPassword);
     await sql`UPDATE users SET password_hash = ${hash}, updated_at = now() WHERE id = ${session.userId}`;
+  }
+
+  if (typeof marketingOptIn === "boolean") {
+    await sql`UPDATE users SET marketing_opt_in = ${marketingOptIn}, updated_at = now() WHERE id = ${session.userId}`;
   }
 
   let updatedName = session.name;

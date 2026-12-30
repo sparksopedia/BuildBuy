@@ -6,7 +6,7 @@ import { validatePassword, validateEmail } from "@/lib/validation";
 import { sendWelcomeEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
-  const { name, email, password } = await req.json();
+  const { name, email, password, marketingOptIn } = await req.json();
 
   if (!name?.trim() || !email?.trim() || !password) {
     return NextResponse.json(
@@ -39,8 +39,8 @@ export async function POST(req: NextRequest) {
 
   const hash = hashPassword(password);
   const [user] = await sql`
-    INSERT INTO users (email, name, password_hash)
-    VALUES (${email.trim().toLowerCase()}, ${name.trim()}, ${hash})
+    INSERT INTO users (email, name, password_hash, marketing_opt_in)
+    VALUES (${email.trim().toLowerCase()}, ${name.trim()}, ${hash}, ${!!marketingOptIn})
     RETURNING id, email, name
   `;
 

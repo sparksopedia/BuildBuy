@@ -205,6 +205,7 @@ export function RegisterView({ onNavigate, onLogin }: AuthViewProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -220,7 +221,7 @@ export function RegisterView({ onNavigate, onLogin }: AuthViewProps) {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, marketingOptIn }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -287,6 +288,29 @@ export function RegisterView({ onNavigate, onLogin }: AuthViewProps) {
               autoComplete="new-password"
               required
             />
+            <label
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 10,
+                fontSize: 13,
+                color: "var(--text-muted)",
+                margin: "4px 0 20px",
+                cursor: "pointer",
+                lineHeight: 1.5,
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={marketingOptIn}
+                onChange={(e) => setMarketingOptIn(e.target.checked)}
+                style={{ marginTop: 3, accentColor: "var(--brand-accent)" }}
+              />
+              <span>
+                I&apos;d like to receive product updates, tips, and occasional news from Build or Buy.
+                You can unsubscribe anytime.
+              </span>
+            </label>
             <button type="submit" className="btn-primary" disabled={loading} style={{ width: "100%" }}>
               {loading ? "Creating account\u2026" : "Create Account"}
             </button>
