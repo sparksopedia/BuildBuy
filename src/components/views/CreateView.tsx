@@ -432,7 +432,7 @@ export default function CreateView({ onNavigate, onRubricCreated }: CreateViewPr
                     <span
                       style={{
                         fontSize: 12,
-                        color: sel ? "var(--text-primary)" : "var(--text-faint)",
+                        color: sel ? "var(--text-primary)" : "var(--text-dim)",
                         fontWeight: 700,
                       }}
                     >
@@ -503,7 +503,7 @@ export default function CreateView({ onNavigate, onRubricCreated }: CreateViewPr
                             <span
                               style={{
                                 fontSize: 12,
-                                color: sel ? "var(--brand-accent)" : "var(--text-faint)",
+                                color: sel ? "var(--brand-accent)" : "var(--text-dim)",
                                 fontWeight: 700,
                               }}
                             >

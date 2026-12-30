@@ -187,8 +187,8 @@ function SliderInput({ value, onChange }: { value: number | "na" | undefined; on
   const numVal = typeof value === "number" ? value : 5;
   const ratio = numVal / 10;
   const trackColor = ratio < 0.5
-    ? `hsl(220, 72%, ${50 + ratio * 14}%)`
-    : `hsl(${133 + ratio * 14}, 55%, ${42 + ratio * 8}%)`;
+    ? `hsl(220, 72%, ${42 + ratio * 10}%)`
+    : `hsl(${133 + ratio * 14}, 60%, ${30 + ratio * 8}%)`;
   return (
     <>
       <NAButton active={value === "na"} onClick={() => onChange("na")} />

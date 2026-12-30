@@ -31,7 +31,7 @@ export function FieldLabel({ children }: { children: React.ReactNode }) {
       style={{
         fontSize: 11,
         fontWeight: 700,
-        color: "var(--text-muted)",
+        color: "var(--text-secondary)",
         textTransform: "uppercase",
         letterSpacing: 0.8,
         marginBottom: 6,
