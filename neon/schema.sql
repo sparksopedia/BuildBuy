@@ -129,6 +129,7 @@ CREATE TABLE IF NOT EXISTS framework_responses (
   framework_id     VARCHAR(6) NOT NULL REFERENCES frameworks(id) ON DELETE CASCADE,
   item_id          UUID NOT NULL REFERENCES framework_items(id) ON DELETE CASCADE,
   respondent_name  VARCHAR(100),
+  respondent_role  VARCHAR(100),
   user_id          UUID REFERENCES users(id) ON DELETE SET NULL,
   scores           JSONB NOT NULL DEFAULT '{}',
   created_at       TIMESTAMPTZ DEFAULT NOW()

@@ -22,13 +22,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = getSessionFromRequest(req.headers.get("cookie"));
   const body = await req.json();
-  const { frameworkId, respondentName, itemScores } = body;
+  const { frameworkId, respondentName, respondentRole, itemScores } = body;
 
   if (!frameworkId || !itemScores || !Array.isArray(itemScores)) {
     return NextResponse.json({ error: "frameworkId and itemScores required" }, { status: 400 });
   }
 
   const name = respondentName?.trim() || session?.name || "Anonymous";
+  const role = respondentRole?.trim() || null;
   const userId = session?.userId || null;
 
   await sql`
@@ -42,8 +43,8 @@ export async function POST(req: NextRequest) {
     if (!itemId || !scores) continue;
 
     await sql`
-      INSERT INTO framework_responses (framework_id, item_id, respondent_name, user_id, scores)
-      VALUES (${frameworkId}, ${itemId}, ${name}, ${userId}, ${JSON.stringify(scores)})
+      INSERT INTO framework_responses (framework_id, item_id, respondent_name, respondent_role, user_id, scores)
+      VALUES (${frameworkId}, ${itemId}, ${name}, ${role}, ${userId}, ${JSON.stringify(scores)})
     `;
   }
 
