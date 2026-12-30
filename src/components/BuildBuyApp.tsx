@@ -526,6 +526,7 @@ export default function BuildBuyApp() {
         onNavigate={handleNavigate}
         onRubricLoaded={handleRubricLoaded}
         initialTab={initialTab}
+        user={user}
       />
     );
   }
@@ -564,6 +565,7 @@ export default function BuildBuyApp() {
       onNavigate={handleNavigate}
       onRubricLoaded={handleRubricLoaded}
       initialTab={initialTab}
+      user={user}
     />
   );
 }
