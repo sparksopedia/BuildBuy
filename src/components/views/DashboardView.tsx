@@ -559,6 +559,28 @@ function SettingsPanel({ user, onUserUpdate }: { user: User; onUserUpdate: (u: U
   const [nameErr, setNameErr] = useState("");
   const [pwErr, setPwErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [marketingLoaded, setMarketingLoaded] = useState(false);
+  const [marketingMsg, setMarketingMsg] = useState("");
+
+  useEffect(() => {
+    fetch("/api/auth/profile", { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => { setMarketingOptIn(d.marketingOptIn); setMarketingLoaded(true); })
+      .catch(() => setMarketingLoaded(true));
+  }, []);
+
+  async function toggleMarketing(val: boolean) {
+    setMarketingOptIn(val);
+    setMarketingMsg("");
+    await fetch("/api/auth/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ marketingOptIn: val }),
+    });
+    setMarketingMsg(val ? "Subscribed to updates" : "Unsubscribed from marketing emails");
+  }
 
   async function saveName() {
     setSaving(true);
@@ -674,6 +696,38 @@ function SettingsPanel({ user, onUserUpdate }: { user: User; onUserUpdate: (u: U
         >
           {saving ? "Updating\u2026" : "Change Password"}
         </button>
+      </Card>
+
+      <Card>
+        <h3 style={{ margin: "0 0 16px", fontSize: 16, fontWeight: 600, color: "var(--text-primary)" }}>Communications</h3>
+        {marketingMsg && <div style={s.success}>{marketingMsg}</div>}
+        <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 16px", lineHeight: 1.6 }}>
+          Transactional emails (password resets, security alerts) are always sent.
+          Marketing communications are optional.
+        </p>
+        {marketingLoaded && (
+          <label
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 10,
+              fontSize: 14,
+              color: "var(--text-primary)",
+              cursor: "pointer",
+              lineHeight: 1.5,
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={marketingOptIn}
+              onChange={(e) => toggleMarketing(e.target.checked)}
+              style={{ marginTop: 3, accentColor: "var(--brand-accent)" }}
+            />
+            <span>
+              Receive product updates, tips, and news from Build or Buy
+            </span>
+          </label>
+        )}
       </Card>
     </div>
   );
