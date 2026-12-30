@@ -46,7 +46,19 @@ interface DashboardViewProps {
   onUserUpdate: (user: User) => void;
 }
 
-type DashTab = "rubrics" | "settings";
+interface FrameworkStat {
+  id: string;
+  type: string;
+  title: string;
+  description: string;
+  org: string;
+  created_at: string;
+  response_count: number;
+  item_count: number;
+  respondent_count: number;
+}
+
+type DashTab = "rubrics" | "frameworks" | "settings";
 
 const s = {
   page: {
@@ -182,9 +194,20 @@ function formatKappa(val: number | null): string {
   return `${val.toFixed(2)} (poor)`;
 }
 
+const FRAMEWORK_TYPE_LABELS: Record<string, string> = {
+  "value-effort": "Value vs. Effort",
+  ice: "ICE",
+  rice: "RICE",
+  moscow: "MoSCoW",
+  eisenhower: "Eisenhower",
+  kano: "Kano",
+  "cost-of-delay": "Cost of Delay",
+};
+
 export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate }: DashboardViewProps) {
   const [tab, setTab] = useState<DashTab>("rubrics");
   const [rubrics, setRubrics] = useState<RubricStat[]>([]);
+  const [frameworks, setFrameworks] = useState<FrameworkStat[]>([]);
   const [claimable, setClaimable] = useState<ClaimableRubric[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -192,9 +215,10 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [dashRes, claimRes] = await Promise.all([
+      const [dashRes, claimRes, fwRes] = await Promise.all([
         fetch("/api/dashboard", { credentials: "include" }),
         fetch("/api/auth/claim-rubrics", { credentials: "include" }),
+        fetch("/api/frameworks/dashboard", { credentials: "include" }),
       ]);
       if (dashRes.ok) {
         const d = await dashRes.json();
@@ -203,6 +227,10 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
       if (claimRes.ok) {
         const c = await claimRes.json();
         setClaimable(c.rubrics);
+      }
+      if (fwRes.ok) {
+        const f = await fwRes.json();
+        setFrameworks(f.frameworks);
       }
     } catch { /* ignore */ }
     setLoading(false);
@@ -223,6 +251,9 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
           <button className="btn-primary" onClick={() => onNavigate("create")} style={{ padding: "8px 18px", fontSize: 13 }}>
             New Rubric
           </button>
+          <button className="btn-outline" onClick={() => onNavigate("framework-create")} style={{ padding: "8px 18px", fontSize: 13 }}>
+            New Framework
+          </button>
           <button className="btn-ghost" onClick={onLogout} style={{ padding: "8px 14px", fontSize: 13 }}>
             Sign Out
           </button>
@@ -235,20 +266,16 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
           <div style={s.statLabel}>Rubrics</div>
         </div>
         <div style={s.statCard}>
-          <div style={s.statValue}>{totalResponses}</div>
-          <div style={s.statLabel}>Responses</div>
+          <div style={s.statValue}>{frameworks.length}</div>
+          <div style={s.statLabel}>Frameworks</div>
+        </div>
+        <div style={s.statCard}>
+          <div style={s.statValue}>{totalResponses + frameworks.reduce((n, f) => n + f.response_count, 0)}</div>
+          <div style={s.statLabel}>Total Responses</div>
         </div>
         <div style={s.statCard}>
           <div style={s.statValue}>
-            {rubrics.length > 0
-              ? (rubrics.reduce((s, r) => s + r.stats.overall.mean, 0) / rubrics.length).toFixed(1)
-              : "\u2014"}
-          </div>
-          <div style={s.statLabel}>Avg Score</div>
-        </div>
-        <div style={s.statCard}>
-          <div style={s.statValue}>
-            {rubrics.filter((r) => r.responseCount > 0).length}
+            {rubrics.filter((r) => r.responseCount > 0).length + frameworks.filter((f) => f.response_count > 0).length}
           </div>
           <div style={s.statLabel}>Active</div>
         </div>
@@ -260,6 +287,12 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
           onClick={() => setTab("rubrics")}
         >
           Rubrics
+        </button>
+        <button
+          className={`tab-btn ${tab === "frameworks" ? "tab-on" : ""}`}
+          onClick={() => setTab("frameworks")}
+        >
+          Frameworks
         </button>
         <button
           className={`tab-btn ${tab === "settings" ? "tab-on" : ""}`}
@@ -279,6 +312,10 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
           onNavigate={onNavigate}
           onClaimed={loadData}
         />
+      )}
+
+      {tab === "frameworks" && (
+        <FrameworksPanel frameworks={frameworks} loading={loading} onNavigate={onNavigate} />
       )}
 
       {tab === "settings" && (
@@ -433,6 +470,72 @@ function RubricsPanel({
               </div>
             </div>
           )}
+        </Card>
+      ))}
+    </>
+  );
+}
+
+function FrameworksPanel({
+  frameworks,
+  loading,
+  onNavigate,
+}: {
+  frameworks: FrameworkStat[];
+  loading: boolean;
+  onNavigate: (view: string) => void;
+}) {
+  if (loading) {
+    return <p style={{ color: "var(--text-muted)", textAlign: "center", padding: 40 }}>Loading&hellip;</p>;
+  }
+
+  if (frameworks.length === 0) {
+    return (
+      <Card>
+        <div style={{ textAlign: "center", padding: "32px 0" }}>
+          <p style={{ fontSize: 18, fontWeight: 600, color: "var(--text-primary)", margin: "0 0 8px" }}>No frameworks yet</p>
+          <p style={{ fontSize: 14, color: "var(--text-muted)", margin: "0 0 20px" }}>
+            Create your first prioritization framework to get started
+          </p>
+          <button className="btn-primary" onClick={() => onNavigate("framework-create")}>
+            Create a Framework
+          </button>
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      {frameworks.map((fw) => (
+        <Card key={fw.id} style={{ padding: 0, marginBottom: 12, overflow: "hidden" }}>
+          <div
+            style={{ ...s.rubricRow, cursor: "pointer" }}
+            className="rubric-row"
+            onClick={() => onNavigate(`framework-results/${fw.id}`)}
+            role="button"
+            tabIndex={0}
+          >
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <p style={s.rubricTitle}>{fw.title}</p>
+              <div style={s.rubricMeta}>
+                <span style={s.badge}>{FRAMEWORK_TYPE_LABELS[fw.type] || fw.type}</span>
+                <span>Code: <strong>{fw.id}</strong></span>
+                <span>{fw.item_count} item{fw.item_count !== 1 ? "s" : ""}</span>
+                <span>{fw.respondent_count} respondent{fw.respondent_count !== 1 ? "s" : ""}</span>
+                <span>{fw.response_count} rating{fw.response_count !== 1 ? "s" : ""}</span>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button
+                className="btn-outline"
+                onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(`${window.location.origin}/#framework-evaluate/${fw.id}`); }}
+                style={{ padding: "6px 14px", fontSize: 12 }}
+              >
+                Copy Share Link
+              </button>
+            </div>
+          </div>
         </Card>
       ))}
     </>

@@ -93,3 +93,46 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 );
 
 CREATE INDEX IF NOT EXISTS idx_reset_tokens_user ON password_reset_tokens (user_id);
+
+-- ── Prioritization Frameworks ─────────────────────────────────
+CREATE TABLE IF NOT EXISTS frameworks (
+  id             VARCHAR(6) PRIMARY KEY,
+  type           VARCHAR(30) NOT NULL CHECK (type IN ('value-effort', 'ice', 'rice', 'moscow', 'eisenhower', 'kano', 'cost-of-delay')),
+  title          VARCHAR(200) NOT NULL,
+  description    TEXT,
+  org            VARCHAR(200),
+  author_name    VARCHAR(100) NOT NULL,
+  user_id        UUID REFERENCES users(id) ON DELETE SET NULL,
+  has_password   BOOLEAN DEFAULT false,
+  password_hash  TEXT,
+  created_at     TIMESTAMPTZ DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_frameworks_user_id ON frameworks(user_id);
+
+-- ── Framework Items ───────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS framework_items (
+  id            UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  framework_id  VARCHAR(6) NOT NULL REFERENCES frameworks(id) ON DELETE CASCADE,
+  name          VARCHAR(300) NOT NULL,
+  description   TEXT,
+  sort_order    INT DEFAULT 0,
+  created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_framework_items_framework_id ON framework_items(framework_id);
+
+-- ── Framework Responses ───────────────────────────────────────
+CREATE TABLE IF NOT EXISTS framework_responses (
+  id               UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  framework_id     VARCHAR(6) NOT NULL REFERENCES frameworks(id) ON DELETE CASCADE,
+  item_id          UUID NOT NULL REFERENCES framework_items(id) ON DELETE CASCADE,
+  respondent_name  VARCHAR(100),
+  user_id          UUID REFERENCES users(id) ON DELETE SET NULL,
+  scores           JSONB NOT NULL DEFAULT '{}',
+  created_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_framework_responses_framework_id ON framework_responses(framework_id);
+CREATE INDEX IF NOT EXISTS idx_framework_responses_item_id ON framework_responses(item_id);

@@ -10,7 +10,7 @@ function getResend(): Resend {
 }
 
 const FROM =
-  process.env.RESEND_FROM_EMAIL || "Build or Buy <onboarding@resend.dev>";
+  process.env.RESEND_FROM_EMAIL || "Build or Buy <info@buildorbuy.app>";
 
 export async function sendPasswordResetEmail(
   to: string,
