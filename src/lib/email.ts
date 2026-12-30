@@ -26,16 +26,16 @@ export async function sendPasswordResetEmail(
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 16px; color: #1A2744;">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 16px; color: #1E293B;">
   <div style="text-align: center; margin-bottom: 32px;">
-    <span style="font-family: monospace; font-size: 12px; background: #1A2744; color: #fff; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px;">B/B</span>
+    <span style="font-family: monospace; font-size: 12px; background: #1E293B; color: #fff; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px;">B/B</span>
   </div>
   <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 8px;">Reset your password</h1>
   <p style="color: #4B5563; font-size: 15px; line-height: 1.6; margin: 0 0 24px;">
     Hi ${name}, we received a request to reset your Build or Buy password. Click the button below to choose a new one.
   </p>
   <div style="text-align: center; margin: 32px 0;">
-    <a href="${resetUrl}" style="display: inline-block; background: #1A2744; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px;">
+    <a href="${resetUrl}" style="display: inline-block; background: #1E293B; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px;">
       Reset Password
     </a>
   </div>
@@ -63,9 +63,9 @@ export async function sendWelcomeEmail(
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 16px; color: #1A2744;">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 16px; color: #1E293B;">
   <div style="text-align: center; margin-bottom: 32px;">
-    <span style="font-family: monospace; font-size: 12px; background: #1A2744; color: #fff; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px;">B/B</span>
+    <span style="font-family: monospace; font-size: 12px; background: #1E293B; color: #fff; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px;">B/B</span>
   </div>
   <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 8px;">Welcome, ${name}!</h1>
   <p style="color: #4B5563; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">

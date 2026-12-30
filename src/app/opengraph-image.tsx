@@ -75,7 +75,7 @@ export default async function Image() {
           justifyContent: "space-between",
           padding: "72px 88px",
           background:
-            "linear-gradient(135deg, #0F1A30 0%, #1A2744 45%, #2D3F72 100%)",
+            "linear-gradient(135deg, #0F172A 0%, #1E293B 45%, #334155 100%)",
           color: "#ffffff",
           fontFamily: "DM Sans",
           position: "relative",
@@ -157,7 +157,7 @@ export default async function Image() {
           <div style={{ color: "#ffffff", display: "flex" }}>
             The free build vs. buy
           </div>
-          <div style={{ color: "#7BA3D4", display: "flex" }}>
+          <div style={{ color: "#93C5FD", display: "flex" }}>
             decision framework.
           </div>
         </div>
@@ -171,7 +171,7 @@ export default async function Image() {
             fontFamily: "DM Sans",
             fontWeight: 600,
             fontSize: 22,
-            color: "#7BA3D4",
+            color: "#93C5FD",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -180,7 +180,7 @@ export default async function Image() {
                 width: 10,
                 height: 10,
                 borderRadius: 5,
-                background: "#7BA3D4",
+                background: "#93C5FD",
                 display: "flex",
               }}
             />
@@ -192,7 +192,7 @@ export default async function Image() {
                 width: 10,
                 height: 10,
                 borderRadius: 5,
-                background: "#7BA3D4",
+                background: "#93C5FD",
                 display: "flex",
               }}
             />
@@ -204,7 +204,7 @@ export default async function Image() {
                 width: 10,
                 height: 10,
                 borderRadius: 5,
-                background: "#7BA3D4",
+                background: "#93C5FD",
                 display: "flex",
               }}
             />

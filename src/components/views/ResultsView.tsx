@@ -204,7 +204,7 @@ export default function ResultsView({
                   value={`https://buildorbuy.app?code=${rubric.id}`}
                   size={120}
                   bgColor="#FFFFFF"
-                  fgColor="#1A2744"
+                  fgColor="#1E293B"
                 />
               </Suspense>
             </div>
@@ -346,7 +346,7 @@ export default function ResultsView({
                           value={`https://buildorbuy.app?code=${rubric.id}`}
                           size={120}
                           bgColor="#FFFFFF"
-                          fgColor="#1A2744"
+                          fgColor="#1E293B"
                         />
                       </Suspense>
                     </div>

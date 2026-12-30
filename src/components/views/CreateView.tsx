@@ -1023,7 +1023,7 @@ export default function CreateView({ onNavigate, onRubricCreated }: CreateViewPr
                   value={`https://buildorbuy.app?code=${createdId}`}
                   size={140}
                   bgColor="#FFFFFF"
-                  fgColor="#1A2744"
+                  fgColor="#1E293B"
                 />
               </Suspense>
             </div>
