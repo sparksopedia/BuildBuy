@@ -18,5 +18,7 @@ export async function GET(req: NextRequest) {
     ORDER BY f.created_at DESC
   `;
 
-  return NextResponse.json({ frameworks });
+  return NextResponse.json({ frameworks }, {
+    headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+  });
 }

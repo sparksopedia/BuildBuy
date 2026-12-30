@@ -17,7 +17,9 @@ export async function GET(req: NextRequest) {
     ORDER BY created_at DESC
   `;
 
-  return NextResponse.json({ rubrics: claimable });
+  return NextResponse.json({ rubrics: claimable }, {
+    headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+  });
 }
 
 export async function POST(req: NextRequest) {

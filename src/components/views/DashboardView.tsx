@@ -216,9 +216,9 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
     setLoading(true);
     try {
       const [dashRes, claimRes, fwRes] = await Promise.all([
-        fetch("/api/dashboard", { credentials: "include" }),
-        fetch("/api/auth/claim-rubrics", { credentials: "include" }),
-        fetch("/api/frameworks/dashboard", { credentials: "include" }),
+        fetch("/api/dashboard", { credentials: "include", cache: "no-store" }),
+        fetch("/api/auth/claim-rubrics", { credentials: "include", cache: "no-store" }),
+        fetch("/api/frameworks/dashboard", { credentials: "include", cache: "no-store" }),
       ]);
       if (dashRes.ok) {
         const d = await dashRes.json();
@@ -354,7 +354,7 @@ function RubricsPanel({
       credentials: "include",
       body: JSON.stringify({ rubricIds: claimable.map((r) => r.id) }),
     });
-    onClaimed();
+    await onClaimed();
     setClaiming(false);
   }
 
@@ -527,6 +527,13 @@ function FrameworksPanel({
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button
+                className="btn-outline"
+                onClick={(e) => { e.stopPropagation(); onNavigate(`framework-manage/${fw.id}`); }}
+                style={{ padding: "6px 14px", fontSize: 12 }}
+              >
+                Manage
+              </button>
               <button
                 className="btn-outline"
                 onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(`${window.location.origin}/#framework-evaluate/${fw.id}`); }}
