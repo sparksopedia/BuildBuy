@@ -141,5 +141,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  return NextResponse.json({ rubrics: rubricStats });
+  return NextResponse.json({ rubrics: rubricStats }, {
+    headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
+  });
 }
