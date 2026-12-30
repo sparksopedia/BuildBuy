@@ -4,9 +4,10 @@ import ThemeToggle from "./ThemeToggle";
 
 interface FooterProps {
   onContact: () => void;
+  onNavigate?: (view: string) => void;
 }
 
-export default function Footer({ onContact }: FooterProps) {
+export default function Footer({ onContact, onNavigate }: FooterProps) {
   return (
     <div
       style={{
@@ -87,6 +88,16 @@ export default function Footer({ onContact }: FooterProps) {
         <span style={{ color: "var(--border-default)" }}>·</span>
         <ThemeToggle />
       </div>
+      {onNavigate && (
+        <div style={{ display: "flex", gap: 16, justifyContent: "center" }}>
+          <button className="footer-link" onClick={() => onNavigate("privacy")}>
+            Privacy
+          </button>
+          <button className="footer-link" onClick={() => onNavigate("terms")}>
+            Terms
+          </button>
+        </div>
+      )}
       <p style={{ fontSize: 12, color: "var(--text-faint)", textAlign: "center" }}>
         A free tool for product and strategy teams. ·{" "}
         <strong style={{ color: "var(--text-dim)" }}>Build or Buy</strong>

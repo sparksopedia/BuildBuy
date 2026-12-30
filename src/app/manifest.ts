@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Free build vs. buy decision tool for product, engineering, and business teams. Create structured rubrics, score dimensions, collect stakeholder input, and export results.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F4F6FA",
-    theme_color: "#1A2744",
+    background_color: "#F8FAFC",
+    theme_color: "#1E293B",
     icons: [
       {
         src: "/icon.svg",

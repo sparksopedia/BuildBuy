@@ -141,25 +141,44 @@ export default function HomeView({ onNavigate, onRubricLoaded, initialTab = "joi
         />
 
         <div style={{ maxWidth: 720, margin: "0 auto", position: "relative" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 36 }}>
-            <span
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 36 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontWeight: 600,
+                  fontSize: 12,
+                  background: "var(--hero-badge-bg)",
+                  color: "var(--hero-text)",
+                  padding: "4px 9px",
+                  borderRadius: 5,
+                  letterSpacing: 1,
+                  border: "1px solid var(--hero-badge-border)",
+                }}
+              >
+                B/B
+              </span>
+              <span style={{ fontSize: 13, color: "var(--hero-text-faint)", fontWeight: 500 }}>
+                Build vs. Buy Decision Tool
+              </span>
+            </div>
+            <button
+              onClick={() => onNavigate("login")}
               style={{
-                fontFamily: "var(--font-mono)",
+                background: "rgba(255,255,255,0.12)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                borderRadius: 8,
+                padding: "7px 16px",
+                fontSize: 13,
                 fontWeight: 600,
-                fontSize: 12,
-                background: "var(--hero-badge-bg)",
                 color: "var(--hero-text)",
-                padding: "4px 9px",
-                borderRadius: 5,
-                letterSpacing: 1,
-                border: "1px solid var(--hero-badge-border)",
+                cursor: "pointer",
+                fontFamily: "var(--font-body)",
+                transition: "background 0.15s",
               }}
             >
-              B/B
-            </span>
-            <span style={{ fontSize: 13, color: "var(--hero-text-faint)", fontWeight: 500 }}>
-              Build vs. Buy Decision Tool
-            </span>
+              Sign In
+            </button>
           </div>
 
           <h1
@@ -777,7 +796,7 @@ export default function HomeView({ onNavigate, onRubricLoaded, initialTab = "joi
             </a>
           </div>
 
-          <Footer onContact={() => onNavigate("contact")} />
+          <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
         </div>
       </div>
 

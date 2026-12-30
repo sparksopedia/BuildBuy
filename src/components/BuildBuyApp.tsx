@@ -6,13 +6,29 @@ import CreateView from "@/components/views/CreateView";
 import EvaluateView from "@/components/views/EvaluateView";
 import ResultsView from "@/components/views/ResultsView";
 import ContactView from "@/components/views/ContactView";
+import { LoginView, RegisterView, ForgotPasswordView, ResetPasswordView } from "@/components/views/AuthViews";
+import DashboardView from "@/components/views/DashboardView";
+import FrameworkCreateView from "@/components/views/FrameworkCreateView";
+import FrameworkEvaluateView from "@/components/views/FrameworkEvaluateView";
+import FrameworkResultsView from "@/components/views/FrameworkResultsView";
+import PrivacyView from "@/components/views/PrivacyView";
+import TermsView from "@/components/views/TermsView";
 import { TextInput } from "@/components/Primitives";
 import { getRubric, getResponses, verifyRubricPassword } from "@/lib/data";
 import type { Rubric, EvalResponse } from "@/lib/constants";
 
-type View = "home" | "create" | "evaluate" | "evaluate-as-author" | "results" | "contact";
+interface User {
+  id: string;
+  email: string;
+  name: string;
+}
 
-function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "mine" } {
+type View = "home" | "create" | "evaluate" | "evaluate-as-author" | "results" | "contact"
+  | "login" | "register" | "forgot-password" | "reset-password" | "dashboard"
+  | "framework-create" | "framework-evaluate" | "framework-results"
+  | "privacy" | "terms";
+
+function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "mine"; token?: string } {
   const h = hash.replace(/^#\/?/, "");
   if (h.startsWith("evaluate/")) {
     const code = h.slice(9).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -22,9 +38,28 @@ function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "m
     const code = h.slice(8).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
     return code ? { view: "results", code } : { view: "home" };
   }
+  if (h.startsWith("reset-password/")) {
+    const token = h.slice(15);
+    return token ? { view: "reset-password", token } : { view: "home" };
+  }
+  if (h.startsWith("framework-evaluate/")) {
+    const code = h.slice(19).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    return code ? { view: "framework-evaluate" as View, code } : { view: "home" };
+  }
+  if (h.startsWith("framework-results/")) {
+    const code = h.slice(18).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    return code ? { view: "framework-results" as View, code } : { view: "home" };
+  }
+  if (h === "framework-create") return { view: "framework-create" };
+  if (h === "privacy") return { view: "privacy" };
+  if (h === "terms") return { view: "terms" };
   if (h === "create") return { view: "create" };
   if (h === "my-rubrics") return { view: "home", tab: "mine" };
   if (h === "contact") return { view: "contact" };
+  if (h === "login") return { view: "login" };
+  if (h === "register") return { view: "register" };
+  if (h === "forgot-password") return { view: "forgot-password" };
+  if (h === "dashboard") return { view: "dashboard" };
   return { view: "home" };
 }
 
@@ -39,6 +74,24 @@ function toHash(view: View, rubricId?: string): string {
       return rubricId ? `#results/${rubricId}` : "";
     case "contact":
       return "#contact";
+    case "login":
+      return "#login";
+    case "register":
+      return "#register";
+    case "forgot-password":
+      return "#forgot-password";
+    case "dashboard":
+      return "#dashboard";
+    case "framework-create":
+      return "#framework-create";
+    case "framework-evaluate":
+      return rubricId ? `#framework-evaluate/${rubricId}` : "";
+    case "framework-results":
+      return rubricId ? `#framework-results/${rubricId}` : "";
+    case "privacy":
+      return "#privacy";
+    case "terms":
+      return "#terms";
     default:
       return "";
   }
@@ -55,10 +108,23 @@ export default function BuildBuyApp() {
   const [passwordInput, setPasswordInput] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
+  const [resetToken, setResetToken] = useState("");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [framework, setFramework] = useState<any>(null);
   const rubricIdRef = useRef<string | undefined>(undefined);
 
+  useEffect(() => {
+    fetch("/api/auth/session", { credentials: "include" })
+      .then((r) => r.json())
+      .then((data) => { if (data.user) setUser(data.user); })
+      .catch(() => {})
+      .finally(() => setSessionChecked(true));
+  }, []);
+
   const navigateToRoute = useCallback(
-    async (route: { view: View; code?: string; tab?: "join" | "mine" }) => {
+    async (route: { view: View; code?: string; tab?: "join" | "mine"; token?: string }) => {
       if (route.view === "home") {
         setInitialTab(route.tab ?? "join");
         setView("home");
@@ -66,6 +132,34 @@ export default function BuildBuyApp() {
         rubricIdRef.current = undefined;
         setResponses([]);
         setAuthorName("");
+        return;
+      }
+
+      if (route.view === "login" || route.view === "register" || route.view === "forgot-password" || route.view === "dashboard" || route.view === "framework-create" || route.view === "privacy" || route.view === "terms") {
+        setView(route.view);
+        return;
+      }
+      if (route.view === "reset-password" && route.token) {
+        setResetToken(route.token);
+        setView("reset-password");
+        return;
+      }
+
+      if (route.code && (route.view === "framework-evaluate" || route.view === "framework-results")) {
+        setRouteLoading(true);
+        try {
+          const res = await fetch(`/api/frameworks?id=${route.code}`);
+          const fw = await res.json();
+          if (fw) {
+            setFramework(fw);
+            setView(route.view);
+          } else {
+            setView("home");
+          }
+        } catch {
+          setView("home");
+        }
+        setRouteLoading(false);
         return;
       }
 
@@ -137,12 +231,24 @@ export default function BuildBuyApp() {
       setView("home");
       setInitialTab("mine");
       window.history.pushState(null, "", "#my-rubrics");
+    } else if (target.startsWith("results/")) {
+      const code = target.slice(8);
+      navigateToRoute({ view: "results", code });
+      window.history.pushState(null, "", `#${target}`);
+    } else if (target.startsWith("framework-evaluate/")) {
+      const code = target.slice(19);
+      navigateToRoute({ view: "framework-evaluate", code });
+      window.history.pushState(null, "", `#${target}`);
+    } else if (target.startsWith("framework-results/")) {
+      const code = target.slice(18);
+      navigateToRoute({ view: "framework-results", code });
+      window.history.pushState(null, "", `#${target}`);
     } else {
       setView(target as View);
       const hash = toHash(target as View, rubricIdRef.current);
       if (hash) window.history.pushState(null, "", hash);
     }
-  }, []);
+  }, [navigateToRoute]);
 
   const handleRubricLoaded = useCallback((r: Rubric, resp?: EvalResponse[]) => {
     setRubric(r);
@@ -305,6 +411,75 @@ export default function BuildBuyApp() {
         </div>
       </div>
     );
+  }
+
+  const handleLogin = useCallback((u: User) => {
+    setUser(u);
+    setView("dashboard");
+    window.history.pushState(null, "", "#dashboard");
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    await fetch("/api/auth/session", { method: "DELETE", credentials: "include" });
+    setUser(null);
+    setView("home");
+    window.history.pushState(null, "", window.location.pathname);
+  }, []);
+
+  if (!sessionChecked) {
+    return (
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", fontFamily: "var(--font-body)", color: "var(--text-muted)", fontSize: 15 }}>
+        Loading&hellip;
+      </div>
+    );
+  }
+
+  if (view === "login") {
+    return <LoginView onNavigate={handleNavigate} onLogin={handleLogin} />;
+  }
+  if (view === "register") {
+    return <RegisterView onNavigate={handleNavigate} onLogin={handleLogin} />;
+  }
+  if (view === "forgot-password") {
+    return <ForgotPasswordView onNavigate={handleNavigate} />;
+  }
+  if (view === "reset-password") {
+    return <ResetPasswordView token={resetToken} onNavigate={handleNavigate} onLogin={handleLogin} />;
+  }
+  if (view === "dashboard" && user) {
+    return (
+      <DashboardView
+        user={user}
+        onNavigate={handleNavigate}
+        onLogout={handleLogout}
+        onUserUpdate={(u) => setUser(u)}
+      />
+    );
+  }
+
+  if (view === "framework-create") {
+    return (
+      <FrameworkCreateView
+        onNavigate={handleNavigate}
+        onFrameworkCreated={(fw) => {
+          setFramework(fw);
+          setView("framework-results");
+          window.history.pushState(null, "", `#framework-results/${fw.id}`);
+        }}
+      />
+    );
+  }
+  if (view === "framework-evaluate" && framework) {
+    return <FrameworkEvaluateView framework={framework} onNavigate={handleNavigate} />;
+  }
+  if (view === "framework-results" && framework) {
+    return <FrameworkResultsView framework={framework} onNavigate={handleNavigate} />;
+  }
+  if (view === "privacy") {
+    return <PrivacyView onNavigate={handleNavigate} />;
+  }
+  if (view === "terms") {
+    return <TermsView onNavigate={handleNavigate} />;
   }
 
   if (routeLoading) {

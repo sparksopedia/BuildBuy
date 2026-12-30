@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import { getSessionFromRequest } from "@/lib/user-auth";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
@@ -37,14 +38,16 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const session = getSessionFromRequest(req.headers.get("cookie"));
   const body = await req.json();
   const { id, org, title, description, author_name, author_key, dimensions, scale, created_at, password } = body;
 
   const password_hash = password ? hashPassword(password) : null;
+  const userId = session?.userId || null;
 
   await sql`
-    INSERT INTO rubrics (id, org, title, description, author_name, author_key, dimensions, scale, created_at, password_hash)
-    VALUES (${id}, ${org || null}, ${title}, ${description || null}, ${author_name}, ${author_key}, ${JSON.stringify(dimensions)}, ${JSON.stringify(scale)}, ${created_at}, ${password_hash})
+    INSERT INTO rubrics (id, org, title, description, author_name, author_key, dimensions, scale, created_at, password_hash, user_id)
+    VALUES (${id}, ${org || null}, ${title}, ${description || null}, ${author_name}, ${author_key}, ${JSON.stringify(dimensions)}, ${JSON.stringify(scale)}, ${created_at}, ${password_hash}, ${userId})
   `;
 
   return NextResponse.json({ ok: true }, { status: 201 });

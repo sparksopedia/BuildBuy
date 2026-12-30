@@ -204,7 +204,7 @@ export default function ResultsView({
                   value={`https://buildorbuy.app?code=${rubric.id}`}
                   size={120}
                   bgColor="#FFFFFF"
-                  fgColor="#1A2744"
+                  fgColor="#1E293B"
                 />
               </Suspense>
             </div>
@@ -346,7 +346,7 @@ export default function ResultsView({
                           value={`https://buildorbuy.app?code=${rubric.id}`}
                           size={120}
                           bgColor="#FFFFFF"
-                          fgColor="#1A2744"
+                          fgColor="#1E293B"
                         />
                       </Suspense>
                     </div>
@@ -796,7 +796,7 @@ export default function ResultsView({
           </>
         )}
       </div>
-      <Footer onContact={() => onNavigate("contact")} />
+      <Footer onContact={() => onNavigate("contact")} onNavigate={onNavigate} />
     </div>
   );
 }

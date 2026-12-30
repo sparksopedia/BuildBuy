@@ -15,10 +15,12 @@ CREATE TABLE IF NOT EXISTS rubrics (
   dimensions   JSONB NOT NULL DEFAULT '[]',
   scale        JSONB NOT NULL DEFAULT '{}',
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  password_hash  TEXT
+  password_hash  TEXT,
+  user_id        UUID REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_rubrics_author ON rubrics (LOWER(author_key));
+CREATE INDEX IF NOT EXISTS idx_rubrics_user ON rubrics (user_id);
 
 -- ── Responses ────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS responses (
@@ -66,3 +68,71 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_log_created ON admin_audit_log (created_at DESC);
+
+-- ── Users ─────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS users (
+  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email          TEXT NOT NULL,
+  name           TEXT NOT NULL,
+  password_hash  TEXT NOT NULL,
+  email_verified BOOLEAN NOT NULL DEFAULT false,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (LOWER(email));
+
+-- ── Password Reset Tokens ─────────────────────────────────────
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash   TEXT NOT NULL,
+  expires_at   TIMESTAMPTZ NOT NULL,
+  used_at      TIMESTAMPTZ,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_reset_tokens_user ON password_reset_tokens (user_id);
+
+-- ── Prioritization Frameworks ─────────────────────────────────
+CREATE TABLE IF NOT EXISTS frameworks (
+  id             VARCHAR(6) PRIMARY KEY,
+  type           VARCHAR(30) NOT NULL CHECK (type IN ('value-effort', 'ice', 'rice', 'moscow', 'eisenhower', 'kano', 'cost-of-delay')),
+  title          VARCHAR(200) NOT NULL,
+  description    TEXT,
+  org            VARCHAR(200),
+  author_name    VARCHAR(100) NOT NULL,
+  user_id        UUID REFERENCES users(id) ON DELETE SET NULL,
+  has_password   BOOLEAN DEFAULT false,
+  password_hash  TEXT,
+  created_at     TIMESTAMPTZ DEFAULT NOW(),
+  updated_at     TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_frameworks_user_id ON frameworks(user_id);
+
+-- ── Framework Items ───────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS framework_items (
+  id            UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  framework_id  VARCHAR(6) NOT NULL REFERENCES frameworks(id) ON DELETE CASCADE,
+  name          VARCHAR(300) NOT NULL,
+  description   TEXT,
+  sort_order    INT DEFAULT 0,
+  created_at    TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_framework_items_framework_id ON framework_items(framework_id);
+
+-- ── Framework Responses ───────────────────────────────────────
+CREATE TABLE IF NOT EXISTS framework_responses (
+  id               UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  framework_id     VARCHAR(6) NOT NULL REFERENCES frameworks(id) ON DELETE CASCADE,
+  item_id          UUID NOT NULL REFERENCES framework_items(id) ON DELETE CASCADE,
+  respondent_name  VARCHAR(100),
+  user_id          UUID REFERENCES users(id) ON DELETE SET NULL,
+  scores           JSONB NOT NULL DEFAULT '{}',
+  created_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_framework_responses_framework_id ON framework_responses(framework_id);
+CREATE INDEX IF NOT EXISTS idx_framework_responses_item_id ON framework_responses(item_id);
