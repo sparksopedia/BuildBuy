@@ -145,7 +145,7 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
   const [copied, setCopied] = useState(false);
 
   const fwType = FRAMEWORK_TYPES[framework.type];
-  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#fw-evaluate/${framework.id}` : "";
+  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#framework-evaluate/${framework.id}` : "";
 
   const loadResponses = useCallback(async () => {
     setLoading(true);
@@ -182,11 +182,16 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
             {fwType.name} {framework.org && <span> &middot; {framework.org}</span>}
           </p>
         </div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button className="btn-outline" onClick={copyShareLink} style={{ padding: "8px 16px", fontSize: 12 }}>
-            Copy Share Link
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <button className="btn-primary" onClick={() => onNavigate(`framework-evaluate/${framework.id}`)} style={{ padding: "8px 16px", fontSize: 12 }}>
+            Evaluate
           </button>
-          {copied && <span style={s.copied}>Copied!</span>}
+          <button className="btn-outline" onClick={() => onNavigate(`framework-manage/${framework.id}`)} style={{ padding: "8px 16px", fontSize: 12 }}>
+            Manage
+          </button>
+          <button className="btn-outline" onClick={copyShareLink} style={{ padding: "8px 16px", fontSize: 12 }}>
+            {copied ? "Copied!" : "Copy Share Link"}
+          </button>
         </div>
       </div>
 
@@ -209,13 +214,23 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
         <p style={{ color: "var(--text-muted)", textAlign: "center", padding: 40 }}>Loading&hellip;</p>
       ) : responses.length === 0 ? (
         <Card>
-          <div style={{ textAlign: "center", padding: "32px 0" }}>
-            <p style={{ fontSize: 18, fontWeight: 600, color: "var(--text-primary)", margin: "0 0 8px" }}>No responses yet</p>
-            <p style={{ fontSize: 14, color: "var(--text-muted)", margin: "0 0 16px" }}>
-              Share this framework to start collecting input
+          <div style={{ textAlign: "center", padding: "40px 20px" }}>
+            <p style={{ fontSize: 20, fontWeight: 600, color: "var(--text-primary)", margin: "0 0 8px" }}>No responses yet</p>
+            <p style={{ fontSize: 14, color: "var(--text-muted)", margin: "0 0 24px", lineHeight: 1.6, maxWidth: 400, marginLeft: "auto", marginRight: "auto" }}>
+              Share the evaluation link with your team to start collecting scores, or try it yourself first.
             </p>
-            <FieldLabel>Share Code</FieldLabel>
-            <p style={{ fontFamily: "var(--font-mono)", fontSize: 20, fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>{framework.id}</p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginBottom: 24 }}>
+              <button className="btn-primary" onClick={() => onNavigate(`framework-evaluate/${framework.id}`)}>
+                Try the Evaluation
+              </button>
+              <button className="btn-outline" onClick={copyShareLink}>
+                {copied ? "Copied!" : "Copy Share Link"}
+              </button>
+            </div>
+            <div style={{ borderTop: "1px solid var(--border-light)", paddingTop: 16 }}>
+              <FieldLabel>Share Code</FieldLabel>
+              <p style={{ fontFamily: "var(--font-mono)", fontSize: 20, fontWeight: 700, color: "var(--text-primary)", margin: "4px 0 0" }}>{framework.id}</p>
+            </div>
           </div>
         </Card>
       ) : (
