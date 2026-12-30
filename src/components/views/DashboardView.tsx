@@ -529,6 +529,13 @@ function FrameworksPanel({
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <button
                 className="btn-outline"
+                onClick={(e) => { e.stopPropagation(); onNavigate(`framework-manage/${fw.id}`); }}
+                style={{ padding: "6px 14px", fontSize: 12 }}
+              >
+                Manage
+              </button>
+              <button
+                className="btn-outline"
                 onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(`${window.location.origin}/#framework-evaluate/${fw.id}`); }}
                 style={{ padding: "6px 14px", fontSize: 12 }}
               >

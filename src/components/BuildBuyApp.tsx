@@ -11,6 +11,7 @@ import DashboardView from "@/components/views/DashboardView";
 import FrameworkCreateView from "@/components/views/FrameworkCreateView";
 import FrameworkEvaluateView from "@/components/views/FrameworkEvaluateView";
 import FrameworkResultsView from "@/components/views/FrameworkResultsView";
+import FrameworkManageView from "@/components/views/FrameworkManageView";
 import PrivacyView from "@/components/views/PrivacyView";
 import TermsView from "@/components/views/TermsView";
 import { TextInput } from "@/components/Primitives";
@@ -25,7 +26,7 @@ interface User {
 
 type View = "home" | "create" | "evaluate" | "evaluate-as-author" | "results" | "contact"
   | "login" | "register" | "forgot-password" | "reset-password" | "dashboard"
-  | "framework-create" | "framework-evaluate" | "framework-results"
+  | "framework-create" | "framework-evaluate" | "framework-results" | "framework-manage"
   | "privacy" | "terms";
 
 function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "mine"; token?: string } {
@@ -49,6 +50,10 @@ function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "m
   if (h.startsWith("framework-results/")) {
     const code = h.slice(18).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
     return code ? { view: "framework-results" as View, code } : { view: "home" };
+  }
+  if (h.startsWith("framework-manage/")) {
+    const code = h.slice(17).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    return code ? { view: "framework-manage" as View, code } : { view: "home" };
   }
   if (h === "framework-create") return { view: "framework-create" };
   if (h === "privacy") return { view: "privacy" };
@@ -88,6 +93,8 @@ function toHash(view: View, rubricId?: string): string {
       return rubricId ? `#framework-evaluate/${rubricId}` : "";
     case "framework-results":
       return rubricId ? `#framework-results/${rubricId}` : "";
+    case "framework-manage":
+      return rubricId ? `#framework-manage/${rubricId}` : "";
     case "privacy":
       return "#privacy";
     case "terms":
@@ -145,7 +152,7 @@ export default function BuildBuyApp() {
         return;
       }
 
-      if (route.code && (route.view === "framework-evaluate" || route.view === "framework-results")) {
+      if (route.code && (route.view === "framework-evaluate" || route.view === "framework-results" || route.view === "framework-manage")) {
         setRouteLoading(true);
         try {
           const res = await fetch(`/api/frameworks?id=${route.code}`);
@@ -242,6 +249,10 @@ export default function BuildBuyApp() {
     } else if (target.startsWith("framework-results/")) {
       const code = target.slice(18);
       navigateToRoute({ view: "framework-results", code });
+      window.history.pushState(null, "", `#${target}`);
+    } else if (target.startsWith("framework-manage/")) {
+      const code = target.slice(17);
+      navigateToRoute({ view: "framework-manage", code });
       window.history.pushState(null, "", `#${target}`);
     } else {
       setView(target as View);
@@ -474,6 +485,15 @@ export default function BuildBuyApp() {
   }
   if (view === "framework-results" && framework) {
     return <FrameworkResultsView framework={framework} onNavigate={handleNavigate} />;
+  }
+  if (view === "framework-manage" && framework) {
+    return (
+      <FrameworkManageView
+        framework={framework}
+        onNavigate={handleNavigate}
+        onFrameworkUpdated={(fw) => setFramework(fw)}
+      />
+    );
   }
   if (view === "privacy") {
     return <PrivacyView onNavigate={handleNavigate} />;
