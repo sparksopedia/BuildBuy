@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LogoMark } from "@/lib/logo-mark";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -14,13 +15,9 @@ export default function AppleIcon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#1E293B",
-          color: "#ffffff",
-          fontSize: 86,
-          fontWeight: 800,
-          letterSpacing: -4,
         }}
       >
-        B/B
+        <LogoMark size={180} />
       </div>
     ),
     { ...size }

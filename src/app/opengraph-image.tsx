@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LogoMark } from "@/lib/logo-mark";
 
 export const alt =
   "Build or Buy — The free build vs. buy decision framework for product, engineering, and business teams";
@@ -48,7 +49,7 @@ export default async function Image() {
   // Collect all glyphs needed for subsetting
   const fraunceText = "The free build vs. buy decision framework.";
   const dmSansText =
-    "Structured rubrics · Multi-stakeholder scoring · Free & ad-free buildorbuy.app B/B";
+    "Structured rubrics · Multi-stakeholder scoring · Free & ad-free buildorbuy.app";
 
   const [fraunces, dmSansRegular, dmSansBold] = await Promise.all([
     loadGoogleFont("Fraunces", 700, fraunceText),
@@ -90,7 +91,7 @@ export default async function Image() {
             width: 420,
             height: 420,
             borderRadius: "50%",
-            background: "rgba(123, 163, 212, 0.10)",
+            background: "rgba(59, 130, 246, 0.12)",
             display: "flex",
           }}
         />
@@ -117,16 +118,11 @@ export default async function Image() {
               width: 60,
               height: 60,
               borderRadius: 12,
-              background: "rgba(255,255,255,0.10)",
+              background: "#1E293B",
               border: "1.5px solid rgba(255,255,255,0.18)",
-              fontFamily: "DM Sans",
-              fontWeight: 600,
-              fontSize: 22,
-              color: "#ffffff",
-              letterSpacing: 1,
             }}
           >
-            B/B
+            <LogoMark size={56} />
           </div>
           <div
             style={{

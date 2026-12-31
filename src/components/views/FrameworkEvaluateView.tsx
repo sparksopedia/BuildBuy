@@ -267,9 +267,9 @@ function DimensionInputs({
     const options = "options" in dim ? dim.options : [];
     const colors: Record<string, string> = {
       Must: "#DC2626",
-      Should: "#D97706",
+      Should: "#A16B1D",
       Could: "#2563EB",
-      "Won't": "#6B7280",
+      "Won't": "#64748B",
     };
     return (
       <div>

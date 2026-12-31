@@ -28,10 +28,10 @@ export async function sendPasswordResetEmail(
 <head><meta charset="utf-8"></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 16px; color: #1E293B;">
   <div style="text-align: center; margin-bottom: 32px;">
-    <span style="font-family: monospace; font-size: 12px; background: #1E293B; color: #fff; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px;">B/B</span>
+    <span style="font-family: system-ui, sans-serif; font-size: 13px; background: #1E293B; color: #fff; padding: 4px 10px; border-radius: 4px; font-weight: 900;">B<span style="color:#3B82F6">/</span>B</span>
   </div>
   <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 8px;">Reset your password</h1>
-  <p style="color: #4B5563; font-size: 15px; line-height: 1.6; margin: 0 0 24px;">
+  <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0 0 24px;">
     Hi ${name}, we received a request to reset your Build or Buy password. Click the button below to choose a new one.
   </p>
   <div style="text-align: center; margin: 32px 0;">
@@ -39,11 +39,11 @@ export async function sendPasswordResetEmail(
       Reset Password
     </a>
   </div>
-  <p style="color: #6B7280; font-size: 13px; line-height: 1.5;">
+  <p style="color: #64748B; font-size: 13px; line-height: 1.5;">
     This link expires in 1 hour. If you didn't request this, you can safely ignore this email.
   </p>
-  <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 32px 0 16px;" />
-  <p style="color: #9CA3AF; font-size: 12px;">Build or Buy &mdash; Decision frameworks for product and strategy teams</p>
+  <hr style="border: none; border-top: 1px solid #E2E8F0; margin: 32px 0 16px;" />
+  <p style="color: #64748B; font-size: 12px;">Build or Buy &mdash; Decision frameworks for product and strategy teams</p>
 </body>
 </html>`,
   });
@@ -65,17 +65,17 @@ export async function sendWelcomeEmail(
 <head><meta charset="utf-8"></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 32px 16px; color: #1E293B;">
   <div style="text-align: center; margin-bottom: 32px;">
-    <span style="font-family: monospace; font-size: 12px; background: #1E293B; color: #fff; padding: 4px 10px; border-radius: 4px; letter-spacing: 1px;">B/B</span>
+    <span style="font-family: system-ui, sans-serif; font-size: 13px; background: #1E293B; color: #fff; padding: 4px 10px; border-radius: 4px; font-weight: 900;">B<span style="color:#3B82F6">/</span>B</span>
   </div>
   <h1 style="font-size: 22px; font-weight: 600; margin: 0 0 8px;">Welcome, ${name}!</h1>
-  <p style="color: #4B5563; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
+  <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
     Your Build or Buy account is ready. You can now create rubrics, manage decision frameworks, and collaborate with your team.
   </p>
-  <p style="color: #6B7280; font-size: 14px; line-height: 1.5;">
+  <p style="color: #64748B; font-size: 14px; line-height: 1.5;">
     If you've previously created rubrics, head to your dashboard to claim them under your account.
   </p>
-  <hr style="border: none; border-top: 1px solid #E5E7EB; margin: 32px 0 16px;" />
-  <p style="color: #9CA3AF; font-size: 12px;">Build or Buy &mdash; Decision frameworks for product and strategy teams</p>
+  <hr style="border: none; border-top: 1px solid #E2E8F0; margin: 32px 0 16px;" />
+  <p style="color: #64748B; font-size: 12px;">Build or Buy &mdash; Decision frameworks for product and strategy teams</p>
 </body>
 </html>`,
   });

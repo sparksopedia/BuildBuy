@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import ThemeToggle from "./ThemeToggle";
 import { CONSENT_OPEN } from "@/lib/consent";
 
@@ -30,19 +31,7 @@ export default function Footer({ onContact, onNavigate }: FooterProps) {
           justifyContent: "center",
         }}
       >
-        <span
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: 11,
-            background: "var(--brand-navy)",
-            color: "var(--bg-card)",
-            padding: "3px 8px",
-            borderRadius: 4,
-            letterSpacing: 1,
-          }}
-        >
-          B/B
-        </span>
+        <Logo />
         <span style={{ color: "var(--border-default)" }}>·</span>
         <button
           onClick={onContact}

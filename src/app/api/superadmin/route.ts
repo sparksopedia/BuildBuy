@@ -13,8 +13,8 @@ export async function GET(req: NextRequest) {
   const [users, rubrics, frameworks, rubricResponses, frameworkResponses, events] = await Promise.all([
     sql`SELECT id, name, email, created_at, marketing_opt_in, signup_location, last_location, last_device, last_seen_at, visit_count
         FROM users ORDER BY created_at DESC`,
-    sql`SELECT id, user_id, org, dimensions, scale, password_hash IS NOT NULL AS has_password FROM rubrics`,
-    sql`SELECT id, user_id, org, type FROM frameworks`,
+    sql`SELECT id, user_id, org, dimensions, scale, password_hash IS NOT NULL AS has_password, title, author_name, created_at FROM rubrics`,
+    sql`SELECT id, user_id, org, type, title, author_name, created_at FROM frameworks`,
     sql`SELECT rubric_id AS parent_id, evaluator_name AS respondent, role FROM responses`,
     sql`SELECT framework_id AS parent_id, respondent_name AS respondent, MAX(respondent_role) AS role
         FROM framework_responses GROUP BY framework_id, respondent_name`,

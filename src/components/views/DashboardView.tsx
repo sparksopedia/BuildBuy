@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { track } from "@/lib/track";
 import { useState, useEffect, useCallback } from "react";
 import { Card, FieldLabel, TextInput } from "@/components/Primitives";
@@ -77,16 +78,6 @@ const s = {
     gap: 12,
   },
   headerLeft: { display: "flex" as const, alignItems: "center" as const, gap: 12 },
-  logoBadge: {
-    fontFamily: "var(--font-mono)",
-    fontSize: 11,
-    background: "var(--brand-navy)",
-    color: "var(--bg-card)",
-    padding: "3px 8px",
-    borderRadius: 4,
-    letterSpacing: 1,
-    cursor: "pointer",
-  },
   greeting: {
     fontFamily: "var(--font-heading)",
     fontSize: 22,
@@ -253,7 +244,7 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
     <div style={s.page}>
       <div style={s.header}>
         <div style={s.headerLeft}>
-          <span style={s.logoBadge} onClick={() => onNavigate("home")}>B/B</span>
+          <Logo onClick={() => onNavigate("home")} />
           <h1 style={s.greeting}>My Build or Buy</h1>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

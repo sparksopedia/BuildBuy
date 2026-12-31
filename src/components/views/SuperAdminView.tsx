@@ -42,6 +42,9 @@ export default function SuperAdminView({ onNavigate }: { onNavigate: (view: stri
     [u.name, u.email, u.last_location, ...u.companies].some((v) => v?.toLowerCase().includes(q))
   );
 
+  const unclaimed = report?.unclaimed || [];
+  const unclaimedMatches = unclaimed.filter((i) => [i.author, i.title, i.company, "unclaimed user"].some((x) => x?.toLowerCase().includes(q)));
+
   return (
     <main style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 16px 40px", fontFamily: "var(--font-body)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 20 }}>
@@ -62,10 +65,6 @@ export default function SuperAdminView({ onNavigate }: { onNavigate: (view: stri
               </Card>
             ))}
           </div>
-          <p style={{ fontSize: 12, color: "var(--text-muted)" }}>
-            Totals include {report.totals.unownedRubrics} rubrics and {report.totals.unownedFrameworks} frameworks that no account owns.
-          </p>
-
           <TextInput value={query} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)} placeholder="Search name, email, company or location" aria-label="Search users" />
 
           <div style={{ overflowX: "auto", marginTop: 12, background: "var(--bg-card)", borderRadius: 12 }}>
@@ -125,9 +124,53 @@ export default function SuperAdminView({ onNavigate }: { onNavigate: (view: stri
                     )}
                   </Fragment>
                 ))}
+                {unclaimedMatches.length > 0 && (
+                  <>
+                    <tr>
+                      <td style={cell}>
+                        <button aria-expanded={open === "unclaimed"} onClick={() => setOpen(open === "unclaimed" ? null : "unclaimed")} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "var(--text-primary)", fontWeight: 600, fontSize: 13, textDecoration: "underline" }}>Unclaimed User</button>
+                        <div style={{ color: "var(--text-muted)" }}>Created without an account</div>
+                      </td>
+                      <td style={cell}>—</td>
+                      <td style={cell}>—</td>
+                      <td style={cell}>{unclaimed.filter((i) => i.kind === "Rubric").length}</td>
+                      <td style={cell}>{unclaimed.filter((i) => i.kind === "Framework").length}</td>
+                      <td style={cell}>—</td>
+                      <td style={cell}>{unclaimed.reduce((n, i) => n + i.responseCount, 0)}</td>
+                      <td style={cell}>—</td>
+                    </tr>
+                    {open === "unclaimed" && (
+                      <tr>
+                        <td colSpan={8} style={{ ...cell, background: "var(--bg-card-alt)" }}>
+                          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                            <thead>
+                              <tr>
+                                {["Author", "Title", "Type", "Company", "Responses", "Created"].map((h) => (
+                                  <th key={h} scope="col" style={{ ...cell, ...label }}>{h}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {unclaimedMatches.map((i) => (
+                                <tr key={i.kind + i.id}>
+                                  <td style={cell}>{i.author}</td>
+                                  <td style={cell}>{i.title}</td>
+                                  <td style={cell}>{i.kind}</td>
+                                  <td style={cell}>{i.company || "—"}</td>
+                                  <td style={cell}>{i.responseCount}</td>
+                                  <td style={cell}>{date(i.createdAt)}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                )}
               </tbody>
             </table>
-            {users.length === 0 && <p style={{ ...cell, margin: 0 }}>No matching users.</p>}
+            {users.length === 0 && unclaimedMatches.length === 0 && <p style={{ ...cell, margin: 0 }}>No matching users.</p>}
           </div>
           <p style={{ fontSize: 12, color: "var(--text-muted)" }}>
             Evaluators are distinct names that responded to the user&apos;s rubrics and frameworks; invitations themselves are not recorded. Location, device, visits and feature use are recorded from the date this page launched.
