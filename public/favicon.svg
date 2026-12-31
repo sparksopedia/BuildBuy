@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#1A2744"/>
+  <rect width="32" height="32" rx="7" fill="#1E293B"/>
   <text
     x="16"
     y="22"
     text-anchor="middle"
     font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
-    font-weight="800"
-    font-size="15"
-    fill="#FFFFFF"
-    letter-spacing="-0.8"
-  >B/B</text>
+    font-weight="900"
+    font-size="18"
+    letter-spacing="-1"
+  ><tspan fill="#FFFFFF">B</tspan><tspan fill="#3B82F6">/</tspan><tspan fill="#FFFFFF">B</tspan></text>
 </svg>

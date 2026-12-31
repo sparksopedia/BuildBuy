@@ -1,9 +1,11 @@
 import { ImageResponse } from "next/og";
+import { loadGoogleFont } from "./opengraph-image";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-export default function AppleIcon() {
+export default async function AppleIcon() {
+  const font = await loadGoogleFont("DM Sans", 800, "B/");
   return new ImageResponse(
     (
       <div
@@ -20,9 +22,12 @@ export default function AppleIcon() {
           letterSpacing: -4,
         }}
       >
-        B/B
+        <span>B</span><span style={{ color: "#3B82F6" }}>/</span><span>B</span>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+      ...(font ? { fonts: [{ name: "DM Sans", data: font, style: "normal" as const, weight: 800 as const }] } : {}),
+    }
   );
 }

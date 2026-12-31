@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useState } from "react";
 import { Card, FieldLabel, TextInput } from "@/components/Primitives";
 
@@ -16,16 +17,6 @@ const styles = {
   logo: {
     textAlign: "center" as const,
     marginBottom: 24,
-  },
-  logoBadge: {
-    fontFamily: "var(--font-mono)",
-    fontSize: 12,
-    background: "var(--brand-navy)",
-    color: "var(--bg-card)",
-    padding: "4px 10px",
-    borderRadius: 4,
-    letterSpacing: 1,
-    cursor: "pointer",
   },
   title: {
     fontFamily: "var(--font-heading)",
@@ -145,9 +136,7 @@ export function LoginView({ onNavigate, onLogin }: AuthViewProps) {
     <div style={styles.page}>
       <div style={styles.container}>
         <div style={styles.logo}>
-          <span style={styles.logoBadge} onClick={() => onNavigate("home")}>
-            B/B
-          </span>
+          <Logo onClick={() => onNavigate("home")} size={15} />
         </div>
         <Card>
           <h1 style={styles.title}>Sign In</h1>
@@ -240,9 +229,7 @@ export function RegisterView({ onNavigate, onLogin }: AuthViewProps) {
     <div style={styles.page}>
       <div style={styles.container}>
         <div style={styles.logo}>
-          <span style={styles.logoBadge} onClick={() => onNavigate("home")}>
-            B/B
-          </span>
+          <Logo onClick={() => onNavigate("home")} size={15} />
         </div>
         <Card>
           <h1 style={styles.title}>Create Account</h1>
@@ -360,9 +347,7 @@ export function ForgotPasswordView({ onNavigate }: { onNavigate: (view: string) 
     <div style={styles.page}>
       <div style={styles.container}>
         <div style={styles.logo}>
-          <span style={styles.logoBadge} onClick={() => onNavigate("home")}>
-            B/B
-          </span>
+          <Logo onClick={() => onNavigate("home")} size={15} />
         </div>
         <Card>
           <h1 style={styles.title}>Reset Password</h1>
@@ -450,9 +435,7 @@ export function ResetPasswordView({
     <div style={styles.page}>
       <div style={styles.container}>
         <div style={styles.logo}>
-          <span style={styles.logoBadge} onClick={() => onNavigate("home")}>
-            B/B
-          </span>
+          <Logo onClick={() => onNavigate("home")} size={15} />
         </div>
         <Card>
           <h1 style={styles.title}>Choose New Password</h1>

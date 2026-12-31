@@ -1,3 +1,4 @@
+import Logo from "@/components/Logo";
 import Link from "next/link";
 
 export function ContentHeader() {
@@ -26,21 +27,7 @@ export function ContentHeader() {
             textDecoration: "none",
           }}
         >
-          <span
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontWeight: 600,
-              fontSize: 12,
-              background: "rgba(255,255,255,0.12)",
-              color: "#fff",
-              padding: "4px 9px",
-              borderRadius: 5,
-              letterSpacing: 1,
-              border: "1px solid rgba(255,255,255,0.1)",
-            }}
-          >
-            B/B
-          </span>
+          <Logo size={15} />
           <span style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", fontWeight: 500 }}>
             Build or Buy
           </span>

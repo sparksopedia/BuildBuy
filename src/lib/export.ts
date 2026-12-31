@@ -181,11 +181,11 @@ export async function exportPDF(rubric: Rubric, responses: EvalResponse[]) {
   const W = 210,
     M = 16,
     COL = W - M * 2;
-  const NAVY: [number, number, number] = [26, 39, 68],
-    AMBER: [number, number, number] = [91, 123, 180],
-    MID: [number, number, number] = [107, 114, 128];
-  const LGRAY: [number, number, number] = [229, 231, 235],
-    FGRAY: [number, number, number] = [249, 250, 251],
+  const NAVY: [number, number, number] = [30, 41, 59],
+    AMBER: [number, number, number] = [212, 145, 58],
+    MID: [number, number, number] = [100, 116, 139];
+  const LGRAY: [number, number, number] = [226, 232, 240],
+    FGRAY: [number, number, number] = [248, 250, 252],
     WHITE: [number, number, number] = [255, 255, 255];
   let y = 0;
 
@@ -313,7 +313,7 @@ export async function exportPDF(rubric: Rubric, responses: EvalResponse[]) {
     const vc = verdictColor(d.ratio);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
-    doc.setTextColor(55, 65, 81);
+    doc.setTextColor(51, 65, 85);
     const nameLabel = d.name + (d.custom ? " ✦" : "");
     doc.text(nameLabel, M, y);
     const bx = M + 70,
@@ -406,7 +406,7 @@ export async function exportPDF(rubric: Rubric, responses: EvalResponse[]) {
       const isNA = s === "na" || s === undefined;
       doc.setFont("helvetica", isNA ? "normal" : "bold");
       doc.setFontSize(7.5);
-      const cellCol: [number, number, number] = isNA ? LGRAY : [55, 65, 81];
+      const cellCol: [number, number, number] = isNA ? LGRAY : [51, 65, 85];
       doc.setTextColor(...cellCol);
       doc.text(
         isNA ? (s === "na" ? "N/A" : "—") : String(s),
@@ -482,7 +482,7 @@ export async function exportPDF(rubric: Rubric, responses: EvalResponse[]) {
       }
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
-      doc.setTextColor(55, 65, 81);
+      doc.setTextColor(51, 65, 85);
       doc.text(commentLines, M + 5, y + 7);
       y += blockH + 4;
     });

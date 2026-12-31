@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { Card } from "@/components/Primitives";
 import Footer from "@/components/Footer";
 
@@ -29,21 +30,7 @@ export default function PrivacyView({ onNavigate }: { onNavigate: (view: string)
     <div style={{ minHeight: "100vh", fontFamily: "var(--font-body)" }}>
       <div style={{ maxWidth: 740, margin: "0 auto", padding: "32px 16px 0" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
-          <span
-            onClick={() => onNavigate("home")}
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: 11,
-              background: "var(--brand-navy)",
-              color: "var(--bg-card)",
-              padding: "3px 8px",
-              borderRadius: 4,
-              letterSpacing: 1,
-              cursor: "pointer",
-            }}
-          >
-            B/B
-          </span>
+          <Logo onClick={() => onNavigate("home")} />
           <span style={{ fontSize: 13, color: "var(--text-dim)", fontWeight: 500 }}>Privacy Policy</span>
         </div>
 

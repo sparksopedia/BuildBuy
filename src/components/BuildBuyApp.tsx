@@ -318,13 +318,13 @@ export default function BuildBuyApp() {
           alignItems: "center",
           minHeight: "100vh",
           fontFamily: "var(--font-body)",
-          background: "var(--bg)",
+          background: "var(--bg-page)",
         }}
       >
         <div
           style={{
-            background: "var(--surface)",
-            border: "1px solid var(--border)",
+            background: "var(--bg-card)",
+            border: "1px solid var(--border-default)",
             borderRadius: 12,
             padding: "32px 28px",
             maxWidth: 380,
@@ -338,7 +338,7 @@ export default function BuildBuyApp() {
             style={{
               fontSize: 18,
               fontWeight: 600,
-              color: "var(--text)",
+              color: "var(--text-primary)",
               margin: "0 0 4px",
             }}
           >
@@ -373,7 +373,7 @@ export default function BuildBuyApp() {
             {passwordError && (
               <p
                 style={{
-                  color: "var(--danger, #e53e3e)",
+                  color: "var(--error-text)",
                   fontSize: 13,
                   margin: "8px 0 0",
                 }}
@@ -395,7 +395,7 @@ export default function BuildBuyApp() {
                 style={{
                   padding: "8px 20px",
                   borderRadius: 8,
-                  border: "1px solid var(--border)",
+                  border: "1px solid var(--border-default)",
                   background: "transparent",
                   color: "var(--text-muted)",
                   fontSize: 14,
@@ -411,8 +411,8 @@ export default function BuildBuyApp() {
                   padding: "8px 20px",
                   borderRadius: 8,
                   border: "none",
-                  background: "var(--accent)",
-                  color: "#fff",
+                  background: "var(--brand-navy)",
+                  color: "var(--bg-card)",
                   fontSize: 14,
                   fontWeight: 600,
                   cursor: passwordInput.trim() && !passwordLoading ? "pointer" : "default",

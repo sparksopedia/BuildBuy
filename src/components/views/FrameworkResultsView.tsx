@@ -80,28 +80,28 @@ const s = {
 const QUADRANT_COLORS = {
   "Quick Wins": "#16A34A",
   "Major Projects": "#2563EB",
-  "Fill-ins": "#D97706",
+  "Fill-ins": "#A16B1D",
   "Time Sinks": "#DC2626",
   Do: "#16A34A",
   Schedule: "#2563EB",
-  Delegate: "#D97706",
+  Delegate: "#A16B1D",
   Delete: "#DC2626",
 };
 
 const MOSCOW_COLORS: Record<string, { bg: string; text: string }> = {
   Must: { bg: "#FEE2E2", text: "#991B1B" },
-  Should: { bg: "#FEF3C7", text: "#92400E" },
+  Should: { bg: "#FBF0DF", text: "#8A5A17" },
   Could: { bg: "#D1FAE5", text: "#065F46" },
-  "Won't": { bg: "#E5E7EB", text: "#374151" },
+  "Won't": { bg: "#E2E8F0", text: "#334155" },
 };
 
 const KANO_COLORS: Record<string, { bg: string; text: string }> = {
   "Must-be": { bg: "#FEE2E2", text: "#991B1B" },
   "One-dimensional": { bg: "#DBEAFE", text: "#1E40AF" },
   Attractive: { bg: "#D1FAE5", text: "#065F46" },
-  Indifferent: { bg: "#E5E7EB", text: "#374151" },
-  Reverse: { bg: "#FEF3C7", text: "#92400E" },
-  Questionable: { bg: "#F3E8FF", text: "#6B21A8" },
+  Indifferent: { bg: "#E2E8F0", text: "#334155" },
+  Reverse: { bg: "#FBF0DF", text: "#8A5A17" },
+  Questionable: { bg: "#EEF2FF", text: "#4F46E5" },
 };
 
 function avg(nums: number[]): number {
@@ -757,7 +757,7 @@ function AgreementChart({
 
   function sdColor(sd: number): string {
     if (sd < 1) return "#16A34A";
-    if (sd < 2) return "#D97706";
+    if (sd < 2) return "#A16B1D";
     return "#DC2626";
   }
   function sdLabel(sd: number): string {
@@ -800,7 +800,7 @@ function AgreementChart({
       </div>
       <div style={{ display: "flex", gap: 20, marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border-light)" }}>
         <span style={{ fontSize: 11, color: "#16A34A", fontWeight: 600 }}>&#9679; SD &lt; 1.0 High</span>
-        <span style={{ fontSize: 11, color: "#D97706", fontWeight: 600 }}>&#9679; SD 1.0–2.0 Moderate</span>
+        <span style={{ fontSize: 11, color: "#A16B1D", fontWeight: 600 }}>&#9679; SD 1.0–2.0 Moderate</span>
         <span style={{ fontSize: 11, color: "#DC2626", fontWeight: 600 }}>&#9679; SD &gt; 2.0 Low</span>
       </div>
     </Card>
@@ -816,7 +816,7 @@ function ScoreDistributionChart({
   dimKeys: string[];
   fwType: (typeof FRAMEWORK_TYPES)[FrameworkType];
 }) {
-  const RESPONDENT_COLORS = ["#2563EB", "#16A34A", "#D97706", "#DC2626", "#7C3AED", "#0891B2", "#BE185D", "#65A30D"];
+  const RESPONDENT_COLORS = ["#2563EB", "#A16B1D", "#6366F1", "#475569", "#15803D", "#1D4ED8", "#8A5A17", "#4F46E5"];
 
   const allRespondents = Array.from(new Set(items.flatMap((item) => item.rawResponses.map((r) => r.respondent_name))));
 
@@ -936,14 +936,14 @@ function AgreementHeatMap({
   function cellColor(sd: number): string {
     if (sd < 0.5) return "rgba(22,163,74,0.2)";
     if (sd < 1.0) return "rgba(22,163,74,0.1)";
-    if (sd < 1.5) return "rgba(217,119,6,0.15)";
-    if (sd < 2.0) return "rgba(217,119,6,0.25)";
+    if (sd < 1.5) return "rgba(212,145,58,0.15)";
+    if (sd < 2.0) return "rgba(212,145,58,0.25)";
     return "rgba(220,38,38,0.25)";
   }
 
   function cellBorder(sd: number): string {
     if (sd < 1.0) return "#16A34A40";
-    if (sd < 2.0) return "#D9770640";
+    if (sd < 2.0) return "#A16B1D40";
     return "#DC262640";
   }
 
@@ -1021,7 +1021,7 @@ function AgreementHeatMap({
                     <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontWeight: 700, fontSize: 13 }}>
                       {mean.toFixed(1)}
                     </td>
-                    <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 600, color: sd < 1 ? "#16A34A" : sd < 2 ? "#D97706" : "#DC2626" }}>
+                    <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 600, color: sd < 1 ? "#16A34A" : sd < 2 ? "#A16B1D" : "#DC2626" }}>
                       {sd.toFixed(2)}
                     </td>
                   </tr>
@@ -1037,7 +1037,7 @@ function AgreementHeatMap({
           <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>High Agreement</span>
         </span>
         <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ width: 16, height: 16, borderRadius: 3, background: "rgba(217,119,6,0.2)", border: "1px solid #D9770640" }} />
+          <span style={{ width: 16, height: 16, borderRadius: 3, background: "rgba(212,145,58,0.2)", border: "1px solid #A16B1D40" }} />
           <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>Moderate</span>
         </span>
         <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>
@@ -1089,7 +1089,7 @@ function VoteDistributionChart({
               {categories.map((cat) => {
                 const pct = d.total > 0 ? (d.votes[cat] / d.total) * 100 : 0;
                 if (pct === 0) return null;
-                const c = colors[cat] || { bg: "#E5E7EB", text: "#374151" };
+                const c = colors[cat] || { bg: "#E2E8F0", text: "#334155" };
                 return (
                   <div
                     key={cat}
@@ -1111,7 +1111,7 @@ function VoteDistributionChart({
       </div>
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--border-light)" }}>
         {categories.map((cat) => {
-          const c = colors[cat] || { bg: "#E5E7EB", text: "#374151" };
+          const c = colors[cat] || { bg: "#E2E8F0", text: "#334155" };
           return (
             <span key={cat} style={{ fontSize: 11, fontWeight: 600, color: c.text, display: "flex", alignItems: "center", gap: 4 }}>
               <span style={{ width: 10, height: 10, borderRadius: 2, background: c.text, display: "inline-block" }} />

@@ -192,6 +192,7 @@ input:focus, textarea:focus, select:focus {
   transition: background 0.15s;
 }
 .btn-outline:hover:not(:disabled) { background: var(--bg-hover); }
+.btn-outline.on-navy:hover:not(:disabled) { background: rgba(128,128,128,0.2) !important; }
 
 .btn-ghost {
   background: transparent;

@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { track } from "@/lib/track";
 import { useState } from "react";
 import { Card, FieldLabel, TextInput } from "@/components/Primitives";
@@ -100,12 +101,7 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
       <div style={{ minHeight: "100vh", fontFamily: "var(--font-body)" }}>
         <div style={{ maxWidth: 640, margin: "0 auto", padding: "40px 16px" }}>
           <div style={{ textAlign: "center", marginBottom: 24 }}>
-            <span
-              style={{ fontFamily: "var(--font-mono)", fontSize: 12, background: "var(--brand-navy)", color: "var(--bg-card)", padding: "4px 10px", borderRadius: 4, letterSpacing: 1, cursor: "pointer" }}
-              onClick={() => onNavigate("home")}
-            >
-              B/B
-            </span>
+            <Logo onClick={() => onNavigate("home")} />
           </div>
           <Card>
             <div style={{ textAlign: "center", padding: "16px 0" }}>
@@ -151,12 +147,7 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
     <div style={{ minHeight: "100vh", fontFamily: "var(--font-body)" }}>
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "32px 16px 40px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
-          <span
-            style={{ fontFamily: "var(--font-mono)", fontSize: 11, background: "var(--brand-navy)", color: "var(--bg-card)", padding: "3px 8px", borderRadius: 4, letterSpacing: 1, cursor: "pointer" }}
-            onClick={() => onNavigate("home")}
-          >
-            B/B
-          </span>
+          <Logo onClick={() => onNavigate("home")} />
           <button onClick={() => onNavigate(selectedType ? "framework-create" : "home")} className="nav-back" style={{ background: "none", border: "none", fontSize: 13, color: "var(--text-muted)", cursor: "pointer" }}>
             {selectedType ? "\u2190 Change type" : "\u2190 Home"}
           </button>

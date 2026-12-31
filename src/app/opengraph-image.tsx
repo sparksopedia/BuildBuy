@@ -5,7 +5,7 @@ export const alt =
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-async function loadGoogleFont(
+export async function loadGoogleFont(
   family: string,
   weight: number,
   text: string
@@ -41,7 +41,7 @@ type FontSpec = {
   name: string;
   data: ArrayBuffer;
   style: "normal";
-  weight: 400 | 600 | 700;
+  weight: 400 | 600 | 700 | 800;
 };
 
 export default async function Image() {
@@ -50,10 +50,11 @@ export default async function Image() {
   const dmSansText =
     "Structured rubrics · Multi-stakeholder scoring · Free & ad-free buildorbuy.app B/B";
 
-  const [fraunces, dmSansRegular, dmSansBold] = await Promise.all([
+  const [fraunces, dmSansRegular, dmSansBold, logoFont] = await Promise.all([
     loadGoogleFont("Fraunces", 700, fraunceText),
     loadGoogleFont("DM Sans", 400, dmSansText),
     loadGoogleFont("DM Sans", 600, dmSansText),
+    loadGoogleFont("DM Sans", 800, "B/"),
   ]);
 
   const fonts: FontSpec[] = [];
@@ -63,6 +64,9 @@ export default async function Image() {
     fonts.push({ name: "DM Sans", data: dmSansRegular, style: "normal", weight: 400 });
   if (dmSansBold)
     fonts.push({ name: "DM Sans", data: dmSansBold, style: "normal", weight: 600 });
+
+  if (logoFont)
+    fonts.push({ name: "DM Sans", data: logoFont, style: "normal", weight: 800 });
 
   return new ImageResponse(
     (
@@ -90,7 +94,7 @@ export default async function Image() {
             width: 420,
             height: 420,
             borderRadius: "50%",
-            background: "rgba(123, 163, 212, 0.10)",
+            background: "rgba(59, 130, 246, 0.12)",
             display: "flex",
           }}
         />
@@ -117,16 +121,16 @@ export default async function Image() {
               width: 60,
               height: 60,
               borderRadius: 12,
-              background: "rgba(255,255,255,0.10)",
+              background: "#1E293B",
               border: "1.5px solid rgba(255,255,255,0.18)",
               fontFamily: "DM Sans",
-              fontWeight: 600,
+              fontWeight: 800,
               fontSize: 22,
               color: "#ffffff",
               letterSpacing: 1,
             }}
           >
-            B/B
+            <span>B</span><span style={{ color: "#3B82F6" }}>/</span><span>B</span>
           </div>
           <div
             style={{

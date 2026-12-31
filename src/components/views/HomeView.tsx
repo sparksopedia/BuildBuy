@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/Logo";
 import { useState } from "react";
 import { TextInput } from "@/components/Primitives";
 import Footer from "@/components/Footer";
@@ -104,16 +105,7 @@ export default function HomeView({ onNavigate, onRubricLoaded, user }: HomeViewP
         <div style={{ maxWidth: 720, margin: "0 auto", position: "relative" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 36 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)", fontWeight: 600, fontSize: 12,
-                  background: "var(--hero-badge-bg)", color: "var(--hero-text)",
-                  padding: "4px 9px", borderRadius: 5, letterSpacing: 1,
-                  border: "1px solid var(--hero-badge-border)",
-                }}
-              >
-                B/B
-              </span>
+              <Logo size={15} />
               <span style={{ fontSize: 13, color: "var(--hero-text-faint)", fontWeight: 500 }}>
                 Build vs. Buy Decision Tool
               </span>
@@ -233,15 +225,15 @@ export default function HomeView({ onNavigate, onRubricLoaded, user }: HomeViewP
               </h2>
               <p
                 style={{
-                  fontSize: 14, color: "var(--text-body)", lineHeight: 1.65,
+                  fontSize: 14, color: "var(--bg-card)", opacity: 0.85, lineHeight: 1.65,
                   marginBottom: 24,
                 }}
               >
                 Define dimensions, set a scoring scale, and collect input from stakeholders to decide whether to build internally or buy a solution.
               </p>
               <button
-                className="btn-outline"
-                style={{ background: "transparent", color: "#fff", borderColor: "rgba(255,255,255,0.3)" }}
+                className="btn-outline on-navy"
+                style={{ background: "transparent", color: "var(--bg-card)", borderColor: "var(--bg-card)" }}
                 onClick={() => onNavigate("create")}
               >
                 Create Rubric →
