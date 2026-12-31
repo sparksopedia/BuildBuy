@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { createUserSessionToken } from "@/lib/user-auth";
+import { recordVisit } from "@/lib/visits";
 
 export async function POST(req: NextRequest) {
   const { email, password } = await req.json();
@@ -24,6 +25,8 @@ export async function POST(req: NextRequest) {
       { status: 401 }
     );
   }
+
+  await recordVisit(user.id, req.headers);
 
   const token = createUserSessionToken({
     userId: user.id,

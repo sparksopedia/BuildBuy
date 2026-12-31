@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useState, useEffect, useCallback } from "react";
 import { Card, FieldLabel, TextInput } from "@/components/Primitives";
 import Footer from "@/components/Footer";
@@ -205,6 +206,14 @@ const FRAMEWORK_TYPE_LABELS: Record<string, string> = {
 };
 
 export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate }: DashboardViewProps) {
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    fetch("/api/auth/session", { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => setIsAdmin(data.isSuperAdmin === true))
+      .catch(() => {});
+  }, []);
+
   const [tab, setTab] = useState<DashTab>("rubrics");
   const [rubrics, setRubrics] = useState<RubricStat[]>([]);
   const [frameworks, setFrameworks] = useState<FrameworkStat[]>([]);
@@ -254,6 +263,11 @@ export default function DashboardView({ user, onNavigate, onLogout, onUserUpdate
           <button className="btn-outline" onClick={() => onNavigate("framework-create")} style={{ padding: "8px 18px", fontSize: 13 }}>
             New Framework
           </button>
+          {isAdmin && (
+            <button className="btn-outline" onClick={() => onNavigate("superadmin")} style={{ padding: "8px 18px", fontSize: 13 }}>
+              Super Admin
+            </button>
+          )}
           <button className="btn-ghost" onClick={onLogout} style={{ padding: "8px 14px", fontSize: 13 }}>
             Sign Out
           </button>
@@ -435,7 +449,7 @@ function RubricsPanel({
                 <button className="btn-outline" onClick={() => onNavigate(`results/${r.id}`)} style={{ padding: "6px 14px", fontSize: 12 }}>
                   View Results
                 </button>
-                <button className="btn-outline" onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/#evaluate/${r.id}`); }} style={{ padding: "6px 14px", fontSize: 12 }}>
+                <button className="btn-outline" onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/#evaluate/${r.id}`); track("share_link_copied"); }} style={{ padding: "6px 14px", fontSize: 12 }}>
                   Copy Share Link
                 </button>
               </div>
@@ -536,7 +550,7 @@ function FrameworksPanel({
               </button>
               <button
                 className="btn-outline"
-                onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(`${window.location.origin}/#framework-evaluate/${fw.id}`); }}
+                onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(`${window.location.origin}/#framework-evaluate/${fw.id}`); track("share_link_copied"); }}
                 style={{ padding: "6px 14px", fontSize: 12 }}
               >
                 Copy Share Link

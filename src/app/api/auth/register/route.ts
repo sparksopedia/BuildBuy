@@ -4,6 +4,7 @@ import { hashPassword } from "@/lib/password";
 import { createUserSessionToken } from "@/lib/user-auth";
 import { validatePassword, validateEmail } from "@/lib/validation";
 import { sendWelcomeEmail } from "@/lib/email";
+import { recordVisit } from "@/lib/visits";
 
 export async function POST(req: NextRequest) {
   const { name, email, password, marketingOptIn } = await req.json();
@@ -43,6 +44,8 @@ export async function POST(req: NextRequest) {
     VALUES (${email.trim().toLowerCase()}, ${name.trim()}, ${hash}, ${!!marketingOptIn})
     RETURNING id, email, name
   `;
+
+  await recordVisit(user.id, req.headers, true);
 
   const token = createUserSessionToken({
     userId: user.id,

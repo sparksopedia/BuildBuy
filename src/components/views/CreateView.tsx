@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useState, lazy, Suspense } from "react";
 import { Card, FieldLabel, TextInput, Divider } from "@/components/Primitives";
 import { DIMS, SCALES, type Dimension, type Scale, type Rubric } from "@/lib/constants";
@@ -989,7 +990,7 @@ export default function CreateView({ onNavigate, onRubricCreated }: CreateViewPr
               <button
                 className="copy-btn"
                 onClick={async () => {
-                  await navigator.clipboard.writeText(createdId);
+                  await navigator.clipboard.writeText(createdId); track("share_link_copied");
                   setCopied(true);
                   setTimeout(() => setCopied(false), 2000);
                 }}

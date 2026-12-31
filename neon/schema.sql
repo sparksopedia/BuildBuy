@@ -82,6 +82,24 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (LOWER(email));
 
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS marketing_opt_in BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS is_super_admin BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS signup_location TEXT,
+  ADD COLUMN IF NOT EXISTS last_location TEXT,
+  ADD COLUMN IF NOT EXISTS last_device TEXT,
+  ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS visit_count INT NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS usage_events (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event       TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_usage_events_user ON usage_events (user_id);
+
 -- ── Password Reset Tokens ─────────────────────────────────────
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { Card } from "@/components/Primitives";
 import Footer from "@/components/Footer";
@@ -771,6 +772,7 @@ export default function ResultsView({
                   setExporting("csv");
                   try {
                     exportCSV(rubric, responses);
+                    track("export_csv");
                   } finally {
                     setExporting(null);
                   }
@@ -785,6 +787,7 @@ export default function ResultsView({
                   setExporting("pdf");
                   try {
                     await exportPDF(rubric, responses);
+                    track("export_pdf");
                   } finally {
                     setExporting(null);
                   }
