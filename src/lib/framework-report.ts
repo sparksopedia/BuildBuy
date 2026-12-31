@@ -107,6 +107,15 @@ export function getRespondents(responses: RawResponse[]): RespondentSummary[] {
   }));
 }
 
+// Spread thresholds (under 1, under 2) assume a 1-5 or 1-10 rating. Other scales, such as
+// RICE reach or confidence %, are converted to 10-point terms so they can be compared.
+export function spreadOnScale(sd: number, type: FrameworkType, key: string): number {
+  const dim = FRAMEWORK_TYPES[type].dimensions.find((d) => d.id === key);
+  if (!dim || !("min" in dim)) return sd;
+  const range = dim.max - dim.min;
+  return range === 4 || range === 9 ? sd : (sd * 9) / range;
+}
+
 export function computeAgreement(items: AggregatedItem[], type: FrameworkType, dimKeys: string[]): string {
   if (type === "moscow" || type === "kano") {
     const totalItems = items.length;
@@ -134,7 +143,7 @@ export function computeAgreement(items: AggregatedItem[], type: FrameworkType, d
           return typeof v === "number" ? v : parseFloat(v as string);
         })
         .filter((v) => !isNaN(v));
-      if (vals.length >= 2) allSDs.push(stdDev(vals));
+      if (vals.length >= 2) allSDs.push(spreadOnScale(stdDev(vals), type, dk));
     }
   }
   if (allSDs.length === 0) return "N/A";

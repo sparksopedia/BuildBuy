@@ -1,6 +1,6 @@
 import { FRAMEWORK_TYPES, computeScore, type FrameworkType } from "./framework-types";
 import {
-  aggregateItems, avg, computeAgreement, getRespondents, quadrantFor, quadrantLabels, stdDev,
+  aggregateItems, avg, computeAgreement, getRespondents, quadrantFor, quadrantLabels, spreadOnScale, stdDev,
   type AggregatedItem, type FrameworkItem, type RawResponse,
 } from "./framework-report";
 
@@ -42,7 +42,10 @@ function summarize({ framework, responses }: FrameworkExport) {
   });
   const result = (item: AggregatedItem): string => {
     if (!item.responseCount) return "No ratings";
-    if (isCategorical(type)) return item.category!;
+    if (isCategorical(type)) {
+      const [first, second] = Object.values(votes(item, type)).sort((a, b) => b - a);
+      return first === second ? "Split" : item.category!;
+    }
     if (isQuadrant(type)) {
       const [x, y] = type === "value-effort" ? ["effort", "value"] : ["urgent", "important"];
       return quadrantFor(type, item.avgScores[x] || 1, item.avgScores[y] || 1);
@@ -161,9 +164,14 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
   box(0, 0, W, band, SLATE, 0);
   box(0, band, W, 1.8, AMBER, 0);
   box(M, 10, 17, 10, [51, 65, 85], 2);
-  text("B", M + 3, 17.2, 14, WHITE, true);
-  text("/", M + 7.6, 17.2, 14, BLUE, true);
-  text("B", M + 10.4, 17.2, 14, WHITE, true);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  const bWidth = doc.getTextWidth("B"), slashWidth = doc.getTextWidth("/");
+  let mx = M + (17 - 2 * bWidth - slashWidth) / 2;
+  for (const [glyph, color] of [["B", WHITE], ["/", BLUE], ["B", WHITE]] as [string, RGB][]) {
+    text(glyph, mx, 17.2, 14, color, true);
+    mx += doc.getTextWidth(glyph);
+  }
   text("Build or Buy", M + 21, 16.8, 10, SKY, true);
   text(`${FRAMEWORK_TYPES[m.type].name} report`.toUpperCase(), W - M, 16.8, 8, SKY, true, "right");
   text(titleLines, M, 33, 20, WHITE, true);
@@ -196,7 +204,18 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
   // Ranked results
   heading(isCategorical(m.type) ? "Results by item" : "Ranked results",
     isCategorical(m.type) ? "How the team voted on each item. The label shows the leading category."
-      : isQuadrant(m.type) ? "Each item's quadrant, from the team's average scores." : "Ordered by composite score.");
+      : m.type === "value-effort" ? "Quadrants come from average scores. Ordered by value minus effort."
+      : m.type === "eisenhower" ? "Quadrants come from average scores. Ordered by urgency plus importance." : "Ordered by composite score.");
+  if (isCategorical(m.type)) {
+    room(8);
+    let x = M;
+    for (const c of m.type === "moscow" ? MOSCOW : KANO) {
+      box(x, y - 2.5, 3, 3, CATEGORY[c], 0.5);
+      text(c, x + 4.5, y, 8, MUTED);
+      x += doc.getTextWidth(c) + 11;
+    }
+    y += 7;
+  }
   const top = Math.max(...m.items.map((i) => i.compositeScore ?? 0), 0);
   m.ranked.forEach((item, i) => {
     room(15);
@@ -223,19 +242,9 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
       text(m.dims.map((d) => `${d.name} ${item.responseCount ? item.avgScores[d.id].toFixed(1) : "-"}`).join("   "), bx, y + 4.8, 8, MUTED);
     }
     text(m.result(item), W - M - 3, y + 5, isCategorical(m.type) || isQuadrant(m.type) ? 8.5 : 12,
-      isCategorical(m.type) && item.responseCount ? CATEGORY[item.category!] : SLATE, true, "right");
+      CATEGORY[m.result(item)] ?? SLATE, true, "right");
     y += 14;
   });
-  if (isCategorical(m.type)) {
-    room(8);
-    let x = M;
-    for (const c of m.type === "moscow" ? MOSCOW : KANO) {
-      box(x, y - 2.5, 3, 3, CATEGORY[c], 0.5);
-      text(c, x + 4.5, y, 8, MUTED);
-      x += doc.getTextWidth(c) + 11;
-    }
-    y += 6;
-  }
   y += 6;
 
   // Matrix for the two-axis frameworks
@@ -252,9 +261,19 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
     const placed: { x: number; y: number }[] = [];
     m.ranked.forEach((item, i) => {
       if (!item.responseCount) return;
-      let px = x0 + 6 + ((item.avgScores[xKey] - 1) / 4) * (size - 12);
-      const py = y + size - 6 - ((item.avgScores[yKey] - 1) / 4) * (size - 12);
-      while (placed.some((p) => Math.abs(p.x - px) < 5 && Math.abs(p.y - py) < 5)) px += px > x0 + half ? -5.5 : 5.5;
+      const cx = x0 + 6 + ((item.avgScores[xKey] - 1) / 4) * (size - 12);
+      const cy = y + size - 6 - ((item.avgScores[yKey] - 1) / 4) * (size - 12);
+      // Items with the same scores sit in rings around the true point. The list of spots is finite, so this always ends.
+      const spots = [[0, 0]];
+      for (let ring = 1; ring <= 4; ring++) {
+        for (let k = 0; k < ring * 6; k++) {
+          const a = (k / (ring * 6)) * 2 * Math.PI;
+          spots.push([Math.cos(a) * ring * 5.8, Math.sin(a) * ring * 5.8]);
+        }
+      }
+      const free = spots.map(([dx, dy]) => ({ x: cx + dx, y: cy + dy })).find((s) =>
+        s.x > x0 + 3 && s.x < x0 + size - 3 && s.y > y + 3 && s.y < y + size - 3 && !placed.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < 5.6));
+      const { x: px, y: py } = free ?? { x: cx, y: cy };
       placed.push({ x: px, y: py });
       doc.setFillColor(...SLATE);
       doc.circle(px, py, 2.8, "F");
@@ -268,7 +287,7 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
 
   // Agreement heat map
   if (!isCategorical(m.type) && m.respondents.length >= 2) {
-    heading("Where the team agrees", "Standard deviation per dimension. Green is under 1, amber under 2, red 2 or more.");
+    heading("Where the team agrees", "Standard deviation per dimension; lower means closer agreement. Colors allow for each scale's size.");
     const nameW = 58, cw = (COL - nameW) / m.dims.length;
     const columns = () => {
       m.dims.forEach((d, i) => text(fit(d.name, cw - 2, 7), M + nameW + i * cw + cw / 2, y, 7, MUTED, true, "center"));
@@ -279,7 +298,7 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
       if (room(9)) columns();
       text(fit(item.name, nameW - 3, 8.5), M, y + 4.5, 8.5);
       m.spread(item).forEach((sd, i) => {
-        box(M + nameW + i * cw + 0.5, y, cw - 1, 7, sd === null ? LINE : spreadColor(sd), 1);
+        box(M + nameW + i * cw + 0.5, y, cw - 1, 7, sd === null ? LINE : spreadColor(spreadOnScale(sd, m.type, m.dims[i].id)), 1);
         text(sd === null ? "-" : sd.toFixed(1), M + nameW + i * cw + cw / 2, y + 4.8, 8, sd === null ? MUTED : WHITE, true, "center");
       });
       y += 8;
