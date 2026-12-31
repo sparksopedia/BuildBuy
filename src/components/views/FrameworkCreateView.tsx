@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useState } from "react";
 import { Card, FieldLabel, TextInput } from "@/components/Primitives";
 import Footer from "@/components/Footer";
@@ -122,7 +123,7 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
                 <button
                   className="btn-primary"
                   onClick={() => {
-                    navigator.clipboard.writeText(shareUrl);
+                    navigator.clipboard.writeText(shareUrl); track("share_link_copied");
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}

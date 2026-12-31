@@ -72,6 +72,9 @@ export default function PrivacyView({ onNavigate }: { onNavigate: (view: string)
             <h3 style={h3}>Evaluation Responses</h3>
             <p>When users submit evaluations or scores for rubrics and frameworks, we collect the respondent name they provide, their scores, and any comments. This data is associated with the relevant rubric or framework.</p>
 
+            <h3 style={h3}>Account Activity</h3>
+            <p>For signed-in accounts, we record the approximate location (city, region and country) derived from your IP address by our hosting provider, your device and browser type, when you last visited and how often, and use of features such as exports and copying share links. We do not store your IP address for this. We use this information, together with the content you create and the organization names you enter, to operate and improve the Service. It is visible to the Service&apos;s administrator.</p>
+
             <h3 style={h3}>Usage Analytics</h3>
             <p>With your consent, we use Google Analytics to collect anonymized usage data such as page views, session duration, and general geographic region. This data is aggregated and cannot identify you personally. Analytics cookies are only set after you provide consent.</p>
 

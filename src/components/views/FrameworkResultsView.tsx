@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/track";
 import { useState, useEffect, useCallback } from "react";
 import { Card, FieldLabel } from "@/components/Primitives";
 import Footer from "@/components/Footer";
@@ -216,7 +217,7 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
   const respondentNames = new Set(filteredResponses.map((r) => r.respondent_name));
 
   function copyShareLink() {
-    navigator.clipboard.writeText(shareUrl);
+    navigator.clipboard.writeText(shareUrl); track("share_link_copied");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }

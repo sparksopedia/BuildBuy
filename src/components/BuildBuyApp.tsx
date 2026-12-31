@@ -14,6 +14,7 @@ import FrameworkResultsView from "@/components/views/FrameworkResultsView";
 import FrameworkManageView from "@/components/views/FrameworkManageView";
 import PrivacyView from "@/components/views/PrivacyView";
 import TermsView from "@/components/views/TermsView";
+import SuperAdminView from "@/components/views/SuperAdminView";
 import { TextInput } from "@/components/Primitives";
 import { getRubric, getResponses, verifyRubricPassword } from "@/lib/data";
 import type { Rubric, EvalResponse } from "@/lib/constants";
@@ -27,7 +28,7 @@ interface User {
 type View = "home" | "create" | "evaluate" | "evaluate-as-author" | "results" | "contact"
   | "login" | "register" | "forgot-password" | "reset-password" | "dashboard"
   | "framework-create" | "framework-evaluate" | "framework-results" | "framework-manage"
-  | "privacy" | "terms";
+  | "privacy" | "terms" | "superadmin";
 
 function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "mine"; token?: string } {
   const h = hash.replace(/^#\/?/, "");
@@ -65,6 +66,7 @@ function parseHash(hash: string): { view: View; code?: string; tab?: "join" | "m
   if (h === "register") return { view: "register" };
   if (h === "forgot-password") return { view: "forgot-password" };
   if (h === "dashboard") return { view: "dashboard" };
+  if (h === "superadmin") return { view: "superadmin" };
   return { view: "home" };
 }
 
@@ -87,6 +89,8 @@ function toHash(view: View, rubricId?: string): string {
       return "#forgot-password";
     case "dashboard":
       return "#dashboard";
+    case "superadmin":
+      return "#superadmin";
     case "framework-create":
       return "#framework-create";
     case "framework-evaluate":
@@ -142,7 +146,7 @@ export default function BuildBuyApp() {
         return;
       }
 
-      if (route.view === "login" || route.view === "register" || route.view === "forgot-password" || route.view === "dashboard" || route.view === "framework-create" || route.view === "privacy" || route.view === "terms") {
+      if (route.view === "login" || route.view === "register" || route.view === "forgot-password" || route.view === "dashboard" || route.view === "framework-create" || route.view === "privacy" || route.view === "terms" || route.view === "superadmin") {
         setView(route.view);
         return;
       }
@@ -466,6 +470,10 @@ export default function BuildBuyApp() {
         onUserUpdate={(u) => setUser(u)}
       />
     );
+  }
+
+  if (view === "superadmin" && user) {
+    return <SuperAdminView onNavigate={handleNavigate} />;
   }
 
   if (view === "framework-create") {
