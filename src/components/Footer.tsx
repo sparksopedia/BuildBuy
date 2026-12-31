@@ -61,7 +61,7 @@ export default function Footer({ onContact, onNavigate }: FooterProps) {
             display: "inline-flex",
             alignItems: "center",
             gap: 6,
-            background: "var(--brand-accent-bg)",
+            background: "var(--accent-button)",
             color: "#fff",
             border: "none",
             borderRadius: 7,

@@ -1,0 +1,23 @@
+.grid { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.grid.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.grid > li { display: flex; }
+.card {
+  display: flex; flex-direction: column; width: 100%; overflow: hidden; text-decoration: none;
+  background: var(--bg-card); border: 1px solid var(--border-default); border-radius: 16px;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: var(--brand-violet-bg); }
+.body { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 16px 18px 18px; }
+.title { font-family: var(--font-heading); font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.text { font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+.more { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 600; color: var(--brand-accent); }
+
+/* Small screens: picture beside the text, so seven guides don't become a very long scroll. */
+@media (max-width: 560px) {
+  .card { flex-direction: row; }
+  .card > svg { width: 104px; height: auto; flex: none; align-self: stretch; }
+  .body { padding: 14px; gap: 4px; }
+  .title { font-size: 16px; }
+  .text { font-size: 13px; }
+  .more { font-size: 13px; padding-top: 2px; }
+}

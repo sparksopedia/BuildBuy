@@ -20,6 +20,8 @@ interface Framework {
   description: string | null;
   org: string | null;
   author_name: string;
+  has_password?: boolean;
+  is_owner?: boolean;
   items: FrameworkItem[];
 }
 
@@ -42,6 +44,8 @@ export default function FrameworkManageView({ framework, onNavigate, onFramework
   const [items, setItems] = useState<ItemDraft[]>(
     framework.items.map((it) => ({ id: it.id, name: it.name, description: it.description || "" }))
   );
+  const [password, setPassword] = useState("");
+  const [removePassword, setRemovePassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -92,6 +96,7 @@ export default function FrameworkManageView({ framework, onNavigate, onFramework
           title: title.trim(),
           description: description.trim() || undefined,
           org: org.trim() || undefined,
+          password: removePassword ? null : password.trim() || undefined,
           items: validItems.map((it) => ({
             id: it.id,
             name: it.name.trim(),
@@ -104,6 +109,8 @@ export default function FrameworkManageView({ framework, onNavigate, onFramework
         setErr(data.error || "Failed to save");
       } else {
         setMsg("Changes saved");
+        setPassword("");
+        setRemovePassword(false);
         onFrameworkUpdated(data.framework);
         setTimeout(() => setMsg(""), 3000);
       }
@@ -133,11 +140,24 @@ export default function FrameworkManageView({ framework, onNavigate, onFramework
   }
 
   const hasChanges =
+    password.trim() !== "" ||
+    removePassword ||
     title !== framework.title ||
     description !== (framework.description || "") ||
     org !== (framework.org || "") ||
     JSON.stringify(items.map((it) => ({ id: it.id, name: it.name, description: it.description }))) !==
       JSON.stringify(framework.items.map((it) => ({ id: it.id, name: it.name, description: it.description || "" })));
+
+  if (framework.is_owner === false) {
+    return (
+      <div style={{ minHeight: "100vh", maxWidth: 480, margin: "0 auto", padding: "64px 16px", textAlign: "center" }}>
+        <p style={{ fontSize: 15, color: "var(--text-secondary)", lineHeight: 1.6, marginBottom: 20 }}>
+          Only the person who created this framework can manage it. Sign in with that account to make changes.
+        </p>
+        <button className="btn-primary" onClick={() => onNavigate("home")}>Go home</button>
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: "100vh", fontFamily: "var(--font-body)" }}>
@@ -210,6 +230,31 @@ export default function FrameworkManageView({ framework, onNavigate, onFramework
 
           <FieldLabel>Organization <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, color: "var(--text-muted)", fontSize: 11 }}>(optional)</span></FieldLabel>
           <TextInput value={org} onChange={(e) => setOrg(e.target.value)} placeholder="e.g. Acme Corp" />
+        </Card>
+
+        <Card style={{ marginBottom: 20 }}>
+          <h2 style={{ fontFamily: "var(--font-heading)", fontSize: 16, fontWeight: 600, color: "var(--text-primary)", margin: "0 0 6px" }}>
+            Results password
+          </h2>
+          <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 14px", lineHeight: 1.5 }}>
+            {framework.has_password ? "Others need a password to view results." : "Anyone with the code can view results."} Anyone with the code can still submit scores.
+          </p>
+          <FieldLabel>{framework.has_password ? "New password" : "Set a password"}</FieldLabel>
+          <TextInput
+            type="password"
+            autoComplete="new-password"
+            aria-label={framework.has_password ? "New password" : "Set a password"}
+            value={password}
+            disabled={removePassword}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={framework.has_password ? "Leave blank to keep the current one" : "Leave blank for no password"}
+          />
+          {framework.has_password && (
+            <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13, color: "var(--text-secondary)" }}>
+              <input type="checkbox" checked={removePassword} onChange={(e) => { setRemovePassword(e.target.checked); setPassword(""); }} />
+              Remove the password
+            </label>
+          )}
         </Card>
 
         {/* Items */}

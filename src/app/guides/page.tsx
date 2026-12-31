@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { ContentFooter, ContentHeader } from "@/components/content/ContentPage";
-import { ARTICLES, FRAMEWORK_GUIDES, pageMetadata, ROLES } from "@/lib/seo";
+import GuideCards from "@/components/home/GuideCards";
+import { articleCards, frameworkCards, roleCards } from "@/lib/seo/cards";
+import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Prioritization and Build vs. Buy Guides",
@@ -10,26 +11,19 @@ export const metadata = pageMetadata(
 
 export default function Page() {
   const groups = [
-    { heading: "By role", items: ROLES.map((g) => ({ path: `/for/${g.slug}`, label: g.nav, text: g.description })) },
-    { heading: "Prioritization frameworks", items: FRAMEWORK_GUIDES.map((g) => ({ path: `/frameworks/${g.slug}`, label: g.nav, text: g.description })) },
-    { heading: "Build vs. buy", items: ARTICLES.map((a) => ({ ...a, text: "" })) },
+    { heading: "Prioritization frameworks", cards: frameworkCards },
+    { heading: "Build vs. buy", cards: articleCards, wide: true },
+    { heading: "By role", cards: roleCards },
   ];
   return (
     <>
       <ContentHeader />
-      <div style={{ maxWidth: 740, width: "100%", margin: "0 auto", padding: "40px 20px 0" }}>
-        <h1 style={{ fontFamily: "var(--font-heading)", fontSize: 34, fontWeight: 700, lineHeight: 1.2 }}>Prioritization and build vs. buy guides</h1>
+      <div style={{ maxWidth: 1100, width: "100%", margin: "0 auto", padding: "40px 20px 0" }}>
+        <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "clamp(28px, 5vw, 38px)", fontWeight: 700, lineHeight: 1.2 }}>Prioritization and build vs. buy guides</h1>
         {groups.map((g) => (
           <section key={g.heading}>
-            <h2 style={{ fontFamily: "var(--font-heading)", fontSize: 24, fontWeight: 700, margin: "36px 0 12px" }}>{g.heading}</h2>
-            <ul style={{ listStyle: "none" }}>
-              {g.items.map((i) => (
-                <li key={i.path} style={{ marginBottom: 16 }}>
-                  <Link href={i.path} style={{ color: "var(--brand-accent)", fontWeight: 600, fontSize: 17 }}>{i.label}</Link>
-                  {i.text && <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--text-body)" }}>{i.text}</p>}
-                </li>
-              ))}
-            </ul>
+            <h2 style={{ fontFamily: "var(--font-heading)", fontSize: 24, fontWeight: 700, margin: "36px 0 14px" }}>{g.heading}</h2>
+            <GuideCards cards={g.cards} wide={g.wide} />
           </section>
         ))}
       </div>

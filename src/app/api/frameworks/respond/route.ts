@@ -1,11 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/user-auth";
+import { hasResultsAccess } from "@/lib/results-access";
 
 export async function GET(req: NextRequest) {
   const frameworkId = req.nextUrl.searchParams.get("frameworkId");
   if (!frameworkId) {
     return NextResponse.json({ error: "frameworkId required" }, { status: 400 });
+  }
+
+  // The owner is always let in. Everyone else needs the results password, if one is set.
+  const owner = await sql`SELECT user_id, password_hash FROM frameworks WHERE id = ${frameworkId} LIMIT 1`;
+  const hash = owner[0]?.password_hash as string | null | undefined;
+  if (hash) {
+    const session = getSessionFromRequest(req.headers.get("cookie"));
+    if (session?.userId !== owner[0].user_id && !hasResultsAccess(req, "framework", frameworkId, hash)) {
+      return NextResponse.json({ error: "Password required" }, { status: 401 });
+    }
   }
 
   const rows = await sql`

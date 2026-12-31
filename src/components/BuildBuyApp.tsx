@@ -16,7 +16,7 @@ import PrivacyView from "@/components/views/PrivacyView";
 import TermsView from "@/components/views/TermsView";
 import SuperAdminView from "@/components/views/SuperAdminView";
 import { TextInput } from "@/components/Primitives";
-import { getRubric, getResponses, verifyRubricPassword } from "@/lib/data";
+import { getRubric, getResponses } from "@/lib/data";
 import type { Rubric, EvalResponse } from "@/lib/constants";
 
 interface User {
@@ -115,10 +115,6 @@ export default function BuildBuyApp() {
   const [authorName, setAuthorName] = useState("");
   const [initialTab, setInitialTab] = useState<"join" | "mine">("join");
   const [routeLoading, setRouteLoading] = useState(false);
-  const [passwordPrompt, setPasswordPrompt] = useState<Rubric | null>(null);
-  const [passwordInput, setPasswordInput] = useState("");
-  const [passwordError, setPasswordError] = useState("");
-  const [passwordLoading, setPasswordLoading] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [returnTo, setReturnTo] = useState<View | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
@@ -181,13 +177,6 @@ export default function BuildBuyApp() {
         if (r) {
           setRubric(r);
           rubricIdRef.current = r.id;
-          if (route.view === "results" && r.hasPassword) {
-            setPasswordPrompt(r);
-            setPasswordInput("");
-            setPasswordError("");
-            setRouteLoading(false);
-            return;
-          }
           if (route.view === "results") {
             const resp = await getResponses(route.code);
             setResponses(resp);
@@ -282,152 +271,6 @@ export default function BuildBuyApp() {
   const handleResponsesLoaded = useCallback((resp: EvalResponse[]) => {
     setResponses(resp);
   }, []);
-
-  const handlePasswordSubmit = useCallback(async () => {
-    if (!passwordPrompt) return;
-    setPasswordLoading(true);
-    setPasswordError("");
-    const valid = await verifyRubricPassword(passwordPrompt.id, passwordInput);
-    if (valid) {
-      const resp = await getResponses(passwordPrompt.id);
-      setResponses(resp);
-      setView("results");
-      setPasswordPrompt(null);
-      setPasswordInput("");
-    } else {
-      setPasswordError("Incorrect password");
-    }
-    setPasswordLoading(false);
-  }, [passwordPrompt, passwordInput]);
-
-  const handlePasswordCancel = useCallback(() => {
-    setPasswordPrompt(null);
-    setPasswordInput("");
-    setPasswordError("");
-    setView("home");
-    setRubric(null);
-    rubricIdRef.current = undefined;
-    window.history.pushState(null, "", window.location.pathname);
-  }, []);
-
-  if (passwordPrompt) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          minHeight: "100vh",
-          fontFamily: "var(--font-body)",
-          background: "var(--bg-page)",
-        }}
-      >
-        <div
-          style={{
-            background: "var(--bg-card)",
-            border: "1px solid var(--border-default)",
-            borderRadius: 12,
-            padding: "32px 28px",
-            maxWidth: 380,
-            width: "100%",
-            margin: "0 16px",
-            textAlign: "center",
-          }}
-        >
-          <div style={{ fontSize: 32, marginBottom: 8 }}>🔒</div>
-          <h2
-            style={{
-              fontSize: 18,
-              fontWeight: 600,
-              color: "var(--text-primary)",
-              margin: "0 0 4px",
-            }}
-          >
-            Password Required
-          </h2>
-          <p
-            style={{
-              fontSize: 13,
-              color: "var(--text-muted)",
-              margin: "0 0 20px",
-            }}
-          >
-            Enter the password to view results for{" "}
-            <strong>{passwordPrompt.title}</strong>
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handlePasswordSubmit();
-            }}
-          >
-            <TextInput
-              value={passwordInput}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                setPasswordInput(e.target.value);
-                setPasswordError("");
-              }}
-              placeholder="Password"
-              type="password"
-              autoFocus
-            />
-            {passwordError && (
-              <p
-                style={{
-                  color: "var(--error-text)",
-                  fontSize: 13,
-                  margin: "8px 0 0",
-                }}
-              >
-                {passwordError}
-              </p>
-            )}
-            <div
-              style={{
-                display: "flex",
-                gap: 8,
-                marginTop: 16,
-                justifyContent: "center",
-              }}
-            >
-              <button
-                type="button"
-                onClick={handlePasswordCancel}
-                style={{
-                  padding: "8px 20px",
-                  borderRadius: 8,
-                  border: "1px solid var(--border-default)",
-                  background: "transparent",
-                  color: "var(--text-muted)",
-                  fontSize: 14,
-                  cursor: "pointer",
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={!passwordInput.trim() || passwordLoading}
-                style={{
-                  padding: "8px 20px",
-                  borderRadius: 8,
-                  border: "none",
-                  background: "var(--brand-navy)",
-                  color: "var(--bg-card)",
-                  fontSize: 14,
-                  fontWeight: 600,
-                  cursor: passwordInput.trim() && !passwordLoading ? "pointer" : "default",
-                  opacity: !passwordInput.trim() || passwordLoading ? 0.5 : 1,
-                }}
-              >
-                {passwordLoading ? "Verifying…" : "Unlock"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    );
-  }
 
   const handleLogin = useCallback((u: User) => {
     const target = returnTo ?? "dashboard";

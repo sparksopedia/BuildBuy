@@ -83,10 +83,12 @@ export async function verifyRubricPassword(rubricId: string, password: string): 
 
 // ── Responses ────────────────────────────────────────────────────
 
-export async function getResponses(rubricId: string): Promise<EvalResponse[]> {
+// null means the results are password-protected and this browser has not unlocked them.
+async function fetchResponses(rubricId: string): Promise<EvalResponse[] | null> {
   const res = await fetch(
     `${BASE}/api/responses?rubric_id=${encodeURIComponent(rubricId)}`
   );
+  if (res.status === 401) return null;
   const data = await res.json();
   if (!Array.isArray(data)) return [];
 
@@ -98,6 +100,10 @@ export async function getResponses(rubricId: string): Promise<EvalResponse[]> {
     comment: (d.comment as string) ?? "",
     submittedAt: d.submitted_at as string,
   }));
+}
+
+export async function getResponses(rubricId: string): Promise<EvalResponse[]> {
+  return (await fetchResponses(rubricId)) ?? [];
 }
 
 export async function submitResponse(
@@ -127,13 +133,13 @@ export async function submitResponse(
 
 export function subscribeToResponses(
   rubricId: string,
-  onUpdate: (responses: EvalResponse[]) => void
+  onUpdate: (responses: EvalResponse[]) => void,
+  onLocked: () => void
 ) {
-  getResponses(rubricId).then(onUpdate);
+  const refresh = () => fetchResponses(rubricId).then((r) => (r ? onUpdate(r) : onLocked()));
+  refresh();
 
-  const interval = setInterval(() => {
-    getResponses(rubricId).then(onUpdate);
-  }, 10_000);
+  const interval = setInterval(refresh, 10_000);
 
   return () => clearInterval(interval);
 }

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ContentCTA, ContentFooter, ContentHeader } from "@/components/content/ContentPage";
-import { jsonLd, LINKS, SITE_URL } from "@/lib/seo";
+import { jsonLd, SITE_URL } from "@/lib/seo";
+import Art from "@/components/home/art";
+import GuideCards from "@/components/home/GuideCards";
+import { allCards } from "@/lib/seo/cards";
 import type { Guide } from "@/lib/seo/site";
 
 const h2 = { fontFamily: "var(--font-heading)", fontSize: 24, fontWeight: 700, lineHeight: 1.3, margin: "40px 0 12px" } as const;
@@ -29,7 +32,10 @@ export default function GuidePage({ guide, path, cta }: { guide: Guide; path: st
         <nav aria-label="Breadcrumb" style={{ fontSize: 13, marginBottom: 16, color: "var(--text-muted)" }}>
           <Link href="/" style={link}>Home</Link> / <Link href="/guides" style={link}>Guides</Link> / {guide.nav}
         </nav>
-        <h1 style={{ fontFamily: "var(--font-heading)", fontSize: 34, fontWeight: 700, lineHeight: 1.2, marginBottom: 16 }}>{guide.h1}</h1>
+        <div style={{ borderRadius: 18, overflow: "hidden", marginBottom: 24, background: "var(--art-bg)" }}>
+          <div style={{ maxWidth: 380, margin: "0 auto" }}><Art name={guide.slug} /></div>
+        </div>
+        <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "clamp(28px, 5vw, 36px)", fontWeight: 700, lineHeight: 1.2, marginBottom: 16 }}>{guide.h1}</h1>
         <p style={{ ...p, fontSize: 18 }}>{guide.intro}</p>
         {guide.sections.map((s) => (
           <section key={s.heading}>
@@ -46,9 +52,7 @@ export default function GuidePage({ guide, path, cta }: { guide: Guide; path: st
           </div>
         ))}
         <h2 style={h2}>Related guides</h2>
-        <ul style={{ ...p, paddingLeft: 22, listStyle: "disc" }}>
-          {guide.related.map((r) => <li key={r}><Link href={r} style={link}>{LINKS.find((l) => l.path === r)?.label}</Link></li>)}
-        </ul>
+        <GuideCards cards={guide.related.flatMap((r) => allCards.find((c) => c.path === r) ?? [])} />
         <ContentCTA {...cta} />
       </article>
       <ContentFooter />

@@ -3,6 +3,8 @@
 import Logo from "@/components/Logo";
 import { useState } from "react";
 import { Card, FieldLabel, TextInput } from "@/components/Primitives";
+import Showcase from "@/components/home/Showcase";
+import showcaseStyles from "@/components/home/showcase.module.css";
 
 const styles = {
   page: {
@@ -226,14 +228,15 @@ export function RegisterView({ onNavigate, onLogin, notice }: AuthViewProps & { 
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.container}>
-        <div style={styles.logo}>
-          <Logo onClick={() => onNavigate("home")} size={15} />
-        </div>
+    <div style={{ minHeight: "100vh", padding: "24px 16px 48px", fontFamily: "var(--font-body)" }}>
+      <div style={styles.logo}>
+        <Logo onClick={() => onNavigate("home")} size={15} />
+      </div>
+      <div className={showcaseStyles.layout}>
+      <div className={showcaseStyles.form}>
         <Card>
           <h1 style={styles.title}>Create Account</h1>
-          <p style={styles.subtitle}>Start making better build-or-buy decisions</p>
+          <p style={styles.subtitle}>Free. Save, share and report on every decision.</p>
 
           {error && <div style={styles.error}>{error}</div>}
 
@@ -311,6 +314,8 @@ export function RegisterView({ onNavigate, onLogin, notice }: AuthViewProps & { 
             Sign in
           </button>
         </div>
+      </div>
+      <Showcase />
       </div>
     </div>
   );

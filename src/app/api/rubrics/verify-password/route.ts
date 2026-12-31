@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
+import { grantResultsAccess } from "@/lib/results-access";
 
 export async function POST(req: NextRequest) {
   const { rubric_id, password } = await req.json();
@@ -20,5 +21,7 @@ export async function POST(req: NextRequest) {
   }
 
   const valid = verifyPassword(password, password_hash as string);
-  return NextResponse.json({ valid });
+  const res = NextResponse.json({ valid });
+  if (valid) grantResultsAccess(res, "rubric", rubric_id, password_hash as string);
+  return res;
 }

@@ -34,6 +34,7 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [org, setOrg] = useState("");
+  const [password, setPassword] = useState("");
   const [items, setItems] = useState<ItemDraft[]>([{ name: "", description: "" }]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -76,6 +77,7 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
           title: title.trim(),
           description: description.trim() || undefined,
           org: org.trim() || undefined,
+          password: password.trim() || undefined,
           items: validItems.map((it) => ({ name: it.name.trim(), description: it.description.trim() || undefined })),
         }),
       });
@@ -222,6 +224,18 @@ export default function FrameworkCreateView({ onNavigate, onFrameworkCreated }: 
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setOrg(e.target.value)}
                 placeholder="Optional team or company name"
               />
+              <FieldLabel>Results password (optional)</FieldLabel>
+              <TextInput
+                type="password"
+                autoComplete="new-password"
+                aria-label="Results password (optional)"
+                value={password}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                placeholder="Protect results from unauthorized access"
+              />
+              <p style={{ fontSize: 12, color: "var(--text-dim)", marginTop: -12, lineHeight: 1.5 }}>
+                When set, others need it to view results. Anyone with the code can still submit scores, and you never need it for your own.
+              </p>
             </Card>
 
             <Card style={{ marginBottom: 20 }}>

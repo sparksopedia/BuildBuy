@@ -597,8 +597,8 @@ function BansPanel() {
                     <td style={styles.td}>
                       <span style={{
                         ...styles.badge,
-                        background: b.ban_type === "ip" ? "#FEF3C7" : "#DBEAFE",
-                        color: b.ban_type === "ip" ? "#92400E" : "#1E40AF",
+                        background: b.ban_type === "ip" ? "#EDE9FE" : "#DBEAFE",
+                        color: b.ban_type === "ip" ? "#5B21B6" : "#1E40AF",
                       }}>
                         {b.ban_type}
                       </span>

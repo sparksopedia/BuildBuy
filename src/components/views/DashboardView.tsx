@@ -154,7 +154,7 @@ const s = {
   kappaLabel: (val: number | null) => {
     if (val === null) return { background: "var(--bg-card-alt)", color: "var(--text-dim)" };
     if (val >= 0.6) return { background: "#D1FAE5", color: "#065F46" };
-    if (val >= 0.4) return { background: "#FEF3C7", color: "#92400E" };
+    if (val >= 0.4) return { background: "#EDE9FE", color: "#5B21B6" };
     return { background: "#FEE2E2", color: "#991B1B" };
   },
   error: {

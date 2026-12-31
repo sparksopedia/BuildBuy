@@ -5,6 +5,7 @@ import { useState, useEffect, lazy, Suspense } from "react";
 import { Card } from "@/components/Primitives";
 import Footer from "@/components/Footer";
 import { subscribeToResponses, getResponses } from "@/lib/data";
+import PasswordGate from "@/components/PasswordGate";
 import { exportCSV, exportPDF } from "@/lib/export";
 import { pct, getVerdict } from "@/lib/utils";
 import type { Rubric, EvalResponse } from "@/lib/constants";
@@ -27,12 +28,18 @@ export default function ResultsView({
   const [exporting, setExporting] = useState<"csv" | "pdf" | null>(null);
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [loading, setLoading] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = subscribeToResponses(rubric.id, (fresh) => {
-      setResponses(fresh);
-      setLastSync(new Date());
-    });
+    const unsubscribe = subscribeToResponses(
+      rubric.id,
+      (fresh) => {
+        setResponses(fresh);
+        setLocked(false);
+        setLastSync(new Date());
+      },
+      () => setLocked(true),
+    );
     return unsubscribe;
   }, [rubric.id]);
 
@@ -63,6 +70,24 @@ export default function ResultsView({
   responses.forEach((r) => {
     if (r.role) roleMap[r.role] = (roleMap[r.role] || 0) + 1;
   });
+
+  if (locked) {
+    return (
+      <PasswordGate
+        kind="rubric"
+        id={rubric.id}
+        title={rubric.title}
+        onBack={() => onNavigate("home")}
+        onUnlocked={() => {
+          getResponses(rubric.id).then((fresh) => {
+            setResponses(fresh);
+            setLastSync(new Date());
+            setLocked(false);
+          });
+        }}
+      />
+    );
+  }
 
   return (
     <div
