@@ -76,10 +76,11 @@ export default function HomeView({ onNavigate, onRubricLoaded, user }: HomeViewP
       <section className={styles.hero}>
         <div className={styles.wrap}>
           <nav className={styles.nav} aria-label="Main">
-            <span className={styles.brand}><Logo size={15} />Build or Buy</span>
+            <span className={styles.brand}><Logo size={15} /><span className={styles.brandName}>Build or Buy</span></span>
             <div className={styles.navLinks}>
               <a href="#guides">Guides</a>
               <button onClick={() => onNavigate(user ? "dashboard" : "login")}>{user ? "My Dashboard" : "Sign In"}</button>
+              {!user && <button className={styles.signup} onClick={() => onNavigate("register")}>Create account</button>}
             </div>
           </nav>
 
