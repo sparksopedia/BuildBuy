@@ -1,11 +1,10 @@
 import { ImageResponse } from "next/og";
-import { loadGoogleFont } from "./opengraph-image";
+import { LogoMark } from "@/lib/logo-mark";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-export default async function AppleIcon() {
-  const font = await loadGoogleFont("DM Sans", 800, "B/");
+export default function AppleIcon() {
   return new ImageResponse(
     (
       <div
@@ -16,18 +15,11 @@ export default async function AppleIcon() {
           alignItems: "center",
           justifyContent: "center",
           background: "#1E293B",
-          color: "#ffffff",
-          fontSize: 86,
-          fontWeight: 800,
-          letterSpacing: -4,
         }}
       >
-        <span>B</span><span style={{ color: "#3B82F6" }}>/</span><span>B</span>
+        <LogoMark size={180} />
       </div>
     ),
-    {
-      ...size,
-      ...(font ? { fonts: [{ name: "DM Sans", data: font, style: "normal" as const, weight: 800 as const }] } : {}),
-    }
+    { ...size }
   );
 }

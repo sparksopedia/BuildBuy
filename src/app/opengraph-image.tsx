@@ -1,11 +1,12 @@
 import { ImageResponse } from "next/og";
+import { LogoMark } from "@/lib/logo-mark";
 
 export const alt =
   "Build or Buy — The free build vs. buy decision framework for product, engineering, and business teams";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export async function loadGoogleFont(
+async function loadGoogleFont(
   family: string,
   weight: number,
   text: string
@@ -41,20 +42,19 @@ type FontSpec = {
   name: string;
   data: ArrayBuffer;
   style: "normal";
-  weight: 400 | 600 | 700 | 800;
+  weight: 400 | 600 | 700;
 };
 
 export default async function Image() {
   // Collect all glyphs needed for subsetting
   const fraunceText = "The free build vs. buy decision framework.";
   const dmSansText =
-    "Structured rubrics · Multi-stakeholder scoring · Free & ad-free buildorbuy.app B/B";
+    "Structured rubrics · Multi-stakeholder scoring · Free & ad-free buildorbuy.app";
 
-  const [fraunces, dmSansRegular, dmSansBold, logoFont] = await Promise.all([
+  const [fraunces, dmSansRegular, dmSansBold] = await Promise.all([
     loadGoogleFont("Fraunces", 700, fraunceText),
     loadGoogleFont("DM Sans", 400, dmSansText),
     loadGoogleFont("DM Sans", 600, dmSansText),
-    loadGoogleFont("DM Sans", 800, "B/"),
   ]);
 
   const fonts: FontSpec[] = [];
@@ -64,9 +64,6 @@ export default async function Image() {
     fonts.push({ name: "DM Sans", data: dmSansRegular, style: "normal", weight: 400 });
   if (dmSansBold)
     fonts.push({ name: "DM Sans", data: dmSansBold, style: "normal", weight: 600 });
-
-  if (logoFont)
-    fonts.push({ name: "DM Sans", data: logoFont, style: "normal", weight: 800 });
 
   return new ImageResponse(
     (
@@ -123,14 +120,9 @@ export default async function Image() {
               borderRadius: 12,
               background: "#1E293B",
               border: "1.5px solid rgba(255,255,255,0.18)",
-              fontFamily: "DM Sans",
-              fontWeight: 800,
-              fontSize: 22,
-              color: "#ffffff",
-              letterSpacing: 1,
             }}
           >
-            <span>B</span><span style={{ color: "#3B82F6" }}>/</span><span>B</span>
+            <LogoMark size={56} />
           </div>
           <div
             style={{
