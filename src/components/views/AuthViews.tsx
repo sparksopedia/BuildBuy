@@ -189,7 +189,7 @@ export function LoginView({ onNavigate, onLogin }: AuthViewProps) {
   );
 }
 
-export function RegisterView({ onNavigate, onLogin }: AuthViewProps) {
+export function RegisterView({ onNavigate, onLogin, notice }: AuthViewProps & { notice?: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -236,6 +236,8 @@ export function RegisterView({ onNavigate, onLogin }: AuthViewProps) {
           <p style={styles.subtitle}>Start making better build-or-buy decisions</p>
 
           {error && <div style={styles.error}>{error}</div>}
+
+          {notice && <p className="warn-box" style={{ marginBottom: 16 }}>{notice}</p>}
 
           <form onSubmit={handleSubmit}>
             <FieldLabel>Full Name</FieldLabel>

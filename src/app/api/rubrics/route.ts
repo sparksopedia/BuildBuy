@@ -39,11 +39,14 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const session = getSessionFromRequest(req.headers.get("cookie"));
+  if (!session) {
+    return NextResponse.json({ error: "Sign in to create a rubric." }, { status: 401 });
+  }
   const body = await req.json();
   const { id, org, title, description, author_name, author_key, dimensions, scale, created_at, password } = body;
 
   const password_hash = password ? hashPassword(password) : null;
-  const userId = session?.userId || null;
+  const userId = session.userId;
 
   await sql`
     INSERT INTO rubrics (id, org, title, description, author_name, author_key, dimensions, scale, created_at, password_hash, user_id)

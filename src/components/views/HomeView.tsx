@@ -499,7 +499,7 @@ export default function HomeView({ onNavigate, onRubricLoaded, user }: HomeViewP
                 </h3>
                 <p style={{ fontSize: 14, color: "var(--text-body)", lineHeight: 1.7 }}>
                   Yes. Build or Buy is a free, ad-free web tool. Create unlimited rubrics and
-                  frameworks, invite any number of evaluators, and export results — no credit card required.
+                  frameworks, invite any number of evaluators, and export results — no credit card required. Creating takes a free account; the people you invite can score without one.
                 </p>
               </div>
               <div>

@@ -203,7 +203,7 @@ const structuredData = {
           name: "Is Build or Buy free to use?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes. Build or Buy is a free, ad-free web tool. You can create unlimited rubrics, invite any number of stakeholders, and export results without signing up.",
+            text: "Yes. Build or Buy is a free, ad-free web tool. You can create unlimited rubrics, invite any number of stakeholders, and export results. Creating a rubric or framework takes a free account; people you invite can score without one.",
           },
         },
         {
