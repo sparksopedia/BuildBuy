@@ -1,6 +1,7 @@
 "use client";
 
 import ThemeToggle from "./ThemeToggle";
+import { CONSENT_OPEN } from "@/lib/consent";
 
 interface FooterProps {
   onContact: () => void;
@@ -95,6 +96,9 @@ export default function Footer({ onContact, onNavigate }: FooterProps) {
           </button>
           <button className="footer-link" onClick={() => onNavigate("terms")}>
             Terms
+          </button>
+          <button className="footer-link" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN))}>
+            Cookie preferences
           </button>
         </div>
       )}

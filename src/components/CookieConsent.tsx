@@ -1,23 +1,21 @@
 "use client";
 
 import { useState, useEffect } from "react";
-
-const STORAGE_KEY = "bb_cookie_consent";
+import { CONSENT_OPEN, readConsent, saveConsent, type Consent } from "@/lib/consent";
 
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const consent = localStorage.getItem(STORAGE_KEY);
-    if (!consent) setVisible(true);
+    if (!readConsent()) setVisible(true);
+    const open = () => setVisible(true);
+    window.addEventListener(CONSENT_OPEN, open);
+    return () => window.removeEventListener(CONSENT_OPEN, open);
   }, []);
 
-  function accept(level: "all" | "essential") {
-    localStorage.setItem(STORAGE_KEY, level);
+  function accept(level: Consent) {
+    saveConsent(level);
     setVisible(false);
-    if (level === "all") {
-      window.dispatchEvent(new Event("cookie-consent-granted"));
-    }
   }
 
   if (!visible) return null;
@@ -61,8 +59,8 @@ export default function CookieConsent() {
         >
           We use cookies for essential site functionality and, with your consent, analytics to improve the experience.{" "}
           <a
-            href="#privacy"
-            style={{ color: "var(--brand-accent)", textDecoration: "underline" }}
+            href="/#privacy"
+            style={{ color: "var(--consent-text)", textDecoration: "underline" }}
           >
             Privacy Policy
           </a>
