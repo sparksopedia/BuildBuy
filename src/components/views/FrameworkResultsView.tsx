@@ -5,22 +5,11 @@ import { useState, useEffect, useCallback } from "react";
 import { Card, FieldLabel } from "@/components/Primitives";
 import Footer from "@/components/Footer";
 import { FRAMEWORK_TYPES, type FrameworkType, computeScore } from "@/lib/framework-types";
-
-interface FrameworkItem {
-  id: string;
-  name: string;
-  description?: string;
-  sort_order: number;
-}
-
-interface RawResponse {
-  id: string;
-  item_id: string;
-  item_name: string;
-  respondent_name: string;
-  respondent_role?: string;
-  scores: Record<string, number | string>;
-}
+import {
+  aggregateItems, avg, computeAgreement, getRespondents, quadrantFor, quadrantLabels, stdDev,
+  type AggregatedItem, type FrameworkItem, type RawResponse, type RespondentSummary,
+} from "@/lib/framework-report";
+import { exportFrameworkCSV, exportFrameworkPDF } from "@/lib/framework-export";
 
 interface FrameworkResultsViewProps {
   framework: {
@@ -32,23 +21,6 @@ interface FrameworkResultsViewProps {
     items: FrameworkItem[];
   };
   onNavigate: (view: string) => void;
-}
-
-interface AggregatedItem {
-  id: string;
-  name: string;
-  avgScores: Record<string, number>;
-  compositeScore: number | null;
-  responseCount: number;
-  rawResponses: RawResponse[];
-  category?: string;
-}
-
-interface RespondentSummary {
-  name: string;
-  role?: string;
-  responseCount: number;
-  responses: RawResponse[];
 }
 
 const s = {
@@ -104,80 +76,6 @@ const KANO_COLORS: Record<string, { bg: string; text: string }> = {
   Questionable: { bg: "#EEF2FF", text: "#4F46E5" },
 };
 
-function avg(nums: number[]): number {
-  if (!nums.length) return 0;
-  return nums.reduce((a, b) => a + b, 0) / nums.length;
-}
-
-function stdDev(nums: number[]): number {
-  if (nums.length < 2) return 0;
-  const mean = avg(nums);
-  const variance = nums.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (nums.length - 1);
-  return Math.sqrt(variance);
-}
-
-function aggregateItems(
-  items: FrameworkItem[],
-  responses: RawResponse[],
-  type: FrameworkType
-): AggregatedItem[] {
-  return items.map((item) => {
-    const itemResponses = responses.filter((r) => r.item_id === item.id);
-    const dimKeys = FRAMEWORK_TYPES[type].dimensions.map((d) => d.id);
-
-    const avgScores: Record<string, number> = {};
-    for (const key of dimKeys) {
-      const vals = itemResponses
-        .map((r) => {
-          const v = r.scores[key];
-          return typeof v === "number" ? v : parseFloat(v as string);
-        })
-        .filter((v) => !isNaN(v));
-      avgScores[key] = vals.length ? +avg(vals).toFixed(2) : 0;
-    }
-
-    let compositeScore: number | null = null;
-    const result = computeScore(type, avgScores);
-    if (typeof result === "number") compositeScore = result;
-
-    let category: string | undefined;
-    if (type === "moscow") {
-      const votes: Record<string, number> = {};
-      for (const r of itemResponses) {
-        const p = r.scores.priority as string;
-        if (p) votes[p] = (votes[p] || 0) + 1;
-      }
-      category = Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "Could";
-    } else if (type === "kano") {
-      const classifications: Record<string, number> = {};
-      for (const r of itemResponses) {
-        const c = computeScore("kano", r.scores);
-        if (typeof c === "string") classifications[c] = (classifications[c] || 0) + 1;
-      }
-      category = Object.entries(classifications).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "Indifferent";
-    }
-
-    return { id: item.id, name: item.name, avgScores, compositeScore, responseCount: itemResponses.length, rawResponses: itemResponses, category };
-  });
-}
-
-function getRespondents(responses: RawResponse[]): RespondentSummary[] {
-  const map = new Map<string, RawResponse[]>();
-  const roles = new Map<string, string>();
-  for (const r of responses) {
-    const existing = map.get(r.respondent_name) || [];
-    existing.push(r);
-    map.set(r.respondent_name, existing);
-    if (r.respondent_role) roles.set(r.respondent_name, r.respondent_role);
-  }
-  return Array.from(map.entries()).map(([name, resps]) => ({
-    name,
-    role: roles.get(name),
-    responseCount: resps.length,
-    responses: resps,
-  }));
-}
-
 type TabId = "summary" | "respondents" | "detail";
 
 export default function FrameworkResultsView({ framework, onNavigate }: FrameworkResultsViewProps) {
@@ -187,6 +85,8 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
   const [activeTab, setActiveTab] = useState<TabId>("summary");
   const [expandedRespondent, setExpandedRespondent] = useState<string | null>(null);
   const [filterDept, setFilterDept] = useState<string>("all");
+  const [exporting, setExporting] = useState<"csv" | "pdf" | null>(null);
+  const [exportError, setExportError] = useState("");
 
   const fwType = FRAMEWORK_TYPES[framework.type];
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/#framework-evaluate/${framework.id}` : "";
@@ -215,6 +115,21 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
   const items = aggregateItems(framework.items, filteredResponses, framework.type);
   const respondents = getRespondents(filteredResponses);
   const respondentNames = new Set(filteredResponses.map((r) => r.respondent_name));
+
+  async function runExport(kind: "csv" | "pdf") {
+    setExporting(kind);
+    setExportError("");
+    try {
+      const data = { framework, responses: filteredResponses, department: filterDept === "all" ? undefined : filterDept };
+      if (kind === "csv") exportFrameworkCSV(data);
+      else await exportFrameworkPDF(data);
+      track(kind === "csv" ? "export_csv" : "export_pdf");
+    } catch (err) {
+      console.error(String(err));
+      setExportError("The export failed. Please try again.");
+    }
+    setExporting(null);
+  }
 
   function copyShareLink() {
     navigator.clipboard.writeText(shareUrl); track("share_link_copied");
@@ -250,8 +165,19 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
           <button className="btn-outline" onClick={copyShareLink} style={{ padding: "8px 16px", fontSize: 12 }}>
             {copied ? "Copied!" : "Copy Share Link"}
           </button>
+          {filteredResponses.length > 0 && (
+            <>
+              <button className="btn-outline" onClick={() => runExport("csv")} disabled={exporting !== null} style={{ padding: "8px 16px", fontSize: 12 }}>
+                {exporting === "csv" ? "Exporting\u2026" : "\u2b07 Export CSV"}
+              </button>
+              <button className="btn-primary" onClick={() => runExport("pdf")} disabled={exporting !== null} style={{ padding: "8px 16px", fontSize: 12 }}>
+                {exporting === "pdf" ? "Building report\u2026" : "\u2b07 PDF Report"}
+              </button>
+            </>
+          )}
         </div>
       </div>
+      {exportError && <p role="alert" style={{ color: "var(--error-text)", fontSize: 13, marginBottom: 12 }}>{exportError}</p>}
 
       <div style={s.statRow}>
         <div style={s.stat}>
@@ -440,43 +366,6 @@ function CumulativeReport({
       )}
     </div>
   );
-}
-
-function computeAgreement(items: AggregatedItem[], type: FrameworkType, dimKeys: string[]): string {
-  if (type === "moscow" || type === "kano") {
-    const totalItems = items.length;
-    if (totalItems === 0) return "N/A";
-    let agreed = 0;
-    for (const item of items) {
-      const votes: Record<string, number> = {};
-      for (const r of item.rawResponses) {
-        const key = type === "moscow" ? (r.scores.priority as string) : String(computeScore("kano", r.scores));
-        if (key) votes[key] = (votes[key] || 0) + 1;
-      }
-      const total = Object.values(votes).reduce((a, b) => a + b, 0);
-      const max = Math.max(...Object.values(votes), 0);
-      if (total > 0 && max / total >= 0.5) agreed++;
-    }
-    return `${Math.round((agreed / totalItems) * 100)}%`;
-  }
-
-  const allSDs: number[] = [];
-  for (const item of items) {
-    for (const dk of dimKeys) {
-      const vals = item.rawResponses
-        .map((r) => {
-          const v = r.scores[dk];
-          return typeof v === "number" ? v : parseFloat(v as string);
-        })
-        .filter((v) => !isNaN(v));
-      if (vals.length >= 2) allSDs.push(stdDev(vals));
-    }
-  }
-  if (allSDs.length === 0) return "N/A";
-  const avgSD = avg(allSDs);
-  if (avgSD < 1) return "High";
-  if (avgSD < 2) return "Moderate";
-  return "Low";
 }
 
 function RespondentsView({
@@ -1131,9 +1020,7 @@ function QuadrantView({ items, type }: { items: AggregatedItem[]; type: "value-e
   const xLabel = isVE ? "Effort" : "Urgency";
   const yLabel = isVE ? "Value" : "Importance";
 
-  const labels = isVE
-    ? { tl: "Quick Wins", tr: "Major Projects", bl: "Fill-ins", br: "Time Sinks" }
-    : { tl: "Schedule", tr: "Do", bl: "Delete", br: "Delegate" };
+  const labels = quadrantLabels(type);
 
   const colors = isVE
     ? { tl: QUADRANT_COLORS["Quick Wins"], tr: QUADRANT_COLORS["Major Projects"], bl: QUADRANT_COLORS["Fill-ins"], br: QUADRANT_COLORS["Time Sinks"] }
@@ -1145,12 +1032,7 @@ function QuadrantView({ items, type }: { items: AggregatedItem[]; type: "value-e
   function toX(val: number) { return pad + ((val - 1) / 4) * (gridSize - 2 * pad); }
   function toY(val: number) { return gridSize - pad - ((val - 1) / 4) * (gridSize - 2 * pad); }
 
-  function getQuadrant(x: number, y: number): string {
-    if (y >= 3 && x < 3) return labels.tl;
-    if (y >= 3 && x >= 3) return labels.tr;
-    if (y < 3 && x < 3) return labels.bl;
-    return labels.br;
-  }
+  const getQuadrant = (x: number, y: number) => quadrantFor(type, x, y);
 
   return (
     <Card>

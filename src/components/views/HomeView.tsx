@@ -1,5 +1,7 @@
 "use client";
 
+import { LINKS } from "@/lib/seo";
+import { HOME_FAQ } from "@/lib/seo/home-faq";
 import Logo from "@/components/Logo";
 import { useState } from "react";
 import { TextInput } from "@/components/Primitives";
@@ -473,46 +475,24 @@ export default function HomeView({ onNavigate, onRubricLoaded, user }: HomeViewP
               Frequently asked questions
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <div>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
-                  How do you decide whether to build or buy software?
-                </h3>
-                <p style={{ fontSize: 14, color: "var(--text-body)", lineHeight: 1.7 }}>
-                  Score dimensions like strategic differentiation, total cost of ownership, speed
-                  to value, internal capacity, integration complexity, and risk. Collect input from
-                  every affected stakeholder group, then compare aggregated scores.
-                </p>
-              </div>
-              <div>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
-                  What prioritization frameworks are available?
-                </h3>
-                <p style={{ fontSize: 14, color: "var(--text-body)", lineHeight: 1.7 }}>
-                  Seven types: Value vs. Effort (Impact Matrix), ICE (Impact, Confidence, Ease),
-                  RICE (Reach, Impact, Confidence, Effort), MoSCoW, Eisenhower Matrix,
-                  Kano Model, and Cost of Delay. Each has its own scoring model and visualization.
-                </p>
-              </div>
-              <div>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
-                  Is Build or Buy really free?
-                </h3>
-                <p style={{ fontSize: 14, color: "var(--text-body)", lineHeight: 1.7 }}>
-                  Yes. Build or Buy is a free, ad-free web tool. Create unlimited rubrics and
-                  frameworks, invite any number of evaluators, and export results — no credit card required. Creating takes a free account; the people you invite can score without one.
-                </p>
-              </div>
-              <div>
-                <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>
-                  Who should use these tools?
-                </h3>
-                <p style={{ fontSize: 14, color: "var(--text-body)", lineHeight: 1.7 }}>
-                  Product managers, engineering leaders, operations, procurement, finance, HR,
-                  analytics, and executive leadership. Any cross-functional group making a
-                  decision benefits from structured, multi-stakeholder input.
-                </p>
-              </div>
+              {HOME_FAQ.map((f) => (
+                <div key={f.q}>
+                  <h3 style={{ fontSize: 15, fontWeight: 600, color: "var(--text-primary)", marginBottom: 6 }}>{f.q}</h3>
+                  <p style={{ fontSize: 14, color: "var(--text-body)", lineHeight: 1.7 }}>{f.a}</p>
+                </div>
+              ))}
             </div>
+
+            <h2 style={{ fontFamily: "var(--font-heading)", fontSize: 22, fontWeight: 600, color: "var(--text-primary)", marginTop: 32, marginBottom: 14 }}>
+              Guides for product and technology leaders
+            </h2>
+            <ul style={{ display: "flex", flexWrap: "wrap", gap: "10px 18px", listStyle: "none", padding: 0, fontSize: 14 }}>
+              {LINKS.map((l) => (
+                <li key={l.path}>
+                  <a href={l.path} style={{ color: "var(--brand-accent)", fontWeight: 500 }}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
           </section>
 
           {/* ── Contact CTA ── */}

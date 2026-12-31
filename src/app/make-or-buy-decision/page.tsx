@@ -5,13 +5,14 @@ import { ContentHeader, ContentCTA, ContentFooter } from "@/components/content/C
 const SITE_URL = "https://buildorbuy.app";
 
 export const metadata: Metadata = {
-  title: "Make or Buy Decision — Analysis Framework for Teams",
+  title: "Make or Buy Decision Analysis Guide",
   description:
     "Comprehensive make or buy decision guide for operations, procurement, and product teams. Learn when to make in-house vs. buy from a vendor with structured analysis.",
   alternates: {
     canonical: `${SITE_URL}/make-or-buy-decision`,
   },
   openGraph: {
+    images: ["/opengraph-image"],
     title: "Make or Buy Decision — Analysis Framework",
     description:
       "Structured make or buy decision framework for operations, procurement, and product teams. Score dimensions, collect input, drive confident decisions.",
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     type: "article",
   },
   twitter: {
+    images: ["/twitter-image"],
     card: "summary_large_image",
     title: "Make or Buy Decision — Analysis Framework",
     description:

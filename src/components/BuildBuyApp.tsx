@@ -457,7 +457,7 @@ export default function BuildBuyApp() {
     window.history.pushState(null, "", window.location.pathname);
   }, []);
 
-  if (!sessionChecked || needsAccount) {
+  if ((!sessionChecked && view !== "home") || needsAccount) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", fontFamily: "var(--font-body)", color: "var(--text-muted)", fontSize: 15 }}>
         Loading&hellip;
