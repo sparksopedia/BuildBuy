@@ -349,7 +349,7 @@ export default function BuildVsBuyFrameworkPage() {
 
         <div style={boxStyle}>
           <p style={{ ...pStyle, marginBottom: 8, fontWeight: 600, color: "var(--text-secondary)" }}>
-            Try it now — free, no signup required
+            Try it now — free with an account
           </p>
           <p style={{ ...pStyle, marginBottom: 12, fontSize: 14 }}>
             Use the <Link href="/" style={{ color: "var(--brand-accent)", fontWeight: 600 }}>Build or Buy tool</Link> to

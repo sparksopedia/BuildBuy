@@ -27,6 +27,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   const session = getSessionFromRequest(req.headers.get("cookie"));
+  if (!session) {
+    return NextResponse.json({ error: "Sign in to create a framework." }, { status: 401 });
+  }
   const body = await req.json();
   const { type, title, description, org, author_name, items } = body;
 
@@ -41,8 +44,8 @@ export async function POST(req: NextRequest) {
   }
 
   const id = generateFrameworkId();
-  const userId = session?.userId || null;
-  const authorName = author_name || session?.name || "Anonymous";
+  const userId = session.userId;
+  const authorName = author_name || session.name;
 
   await sql`
     INSERT INTO frameworks (id, type, title, description, org, author_name, user_id)

@@ -99,7 +99,7 @@ export function ContentCTA() {
         }}
       >
         Create a free rubric in under 2 minutes. Score dimensions, invite stakeholders,
-        and export results — no signup required.
+        and export results with a free account.
       </p>
       <Link
         href="/"

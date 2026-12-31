@@ -1008,7 +1008,7 @@ export default function CreateView({ onNavigate, onRubricCreated }: CreateViewPr
               </button>
             </div>
             <p style={{ fontSize: 12, color: "var(--text-dim)", marginBottom: 20 }}>
-              Retrieve this rubric anytime from Home → My Rubrics using your author name.
+              Find this rubric anytime in your dashboard.
             </p>
             <div
               style={{

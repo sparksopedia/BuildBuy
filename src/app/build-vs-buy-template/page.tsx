@@ -7,7 +7,7 @@ const SITE_URL = "https://buildorbuy.app";
 export const metadata: Metadata = {
   title: "Build vs. Buy Template — Free Scorecard & Checklist",
   description:
-    "Free build vs. buy template with pre-built scoring dimensions, stakeholder checklist, and decision rubric. Download or use online — no signup required.",
+    "Free build vs. buy template with pre-built scoring dimensions, stakeholder checklist, and decision rubric. Use it online with a free account.",
   alternates: {
     canonical: `${SITE_URL}/build-vs-buy-template`,
   },
@@ -203,7 +203,7 @@ export default function BuildVsBuyTemplatePage() {
 
         <div style={boxStyle}>
           <p style={{ ...pStyle, marginBottom: 8, fontWeight: 600, color: "var(--text-secondary)" }}>
-            Use this template online — free, instant, no signup
+            Use this template online — free with an account
           </p>
           <p style={{ ...pStyle, marginBottom: 12, fontSize: 14 }}>
             <Link href="/" style={{ color: "var(--brand-accent)", fontWeight: 600 }}>Open the Build or Buy tool</Link>{" "}

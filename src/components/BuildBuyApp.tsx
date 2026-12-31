@@ -120,6 +120,7 @@ export default function BuildBuyApp() {
   const [passwordError, setPasswordError] = useState("");
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [returnTo, setReturnTo] = useState<View | null>(null);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [resetToken, setResetToken] = useState("");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -429,10 +430,25 @@ export default function BuildBuyApp() {
   }
 
   const handleLogin = useCallback((u: User) => {
+    const target = returnTo ?? "dashboard";
     setUser(u);
-    setView("dashboard");
-    window.history.pushState(null, "", "#dashboard");
-  }, []);
+    setReturnTo(null);
+    setView(target);
+    window.history.pushState(null, "", `#${target}`);
+  }, [returnTo]);
+
+  const needsAccount = sessionChecked && !user && (view === "create" || view === "framework-create");
+
+  useEffect(() => {
+    if (needsAccount) {
+      setReturnTo(view);
+      setView("register");
+      // Replace, so Back does not bounce the visitor to registration again.
+      window.history.replaceState(null, "", "#register");
+    } else if (view === "home") {
+      setReturnTo(null);
+    }
+  }, [needsAccount, view]);
 
   const handleLogout = useCallback(async () => {
     await fetch("/api/auth/session", { method: "DELETE", credentials: "include" });
@@ -441,7 +457,7 @@ export default function BuildBuyApp() {
     window.history.pushState(null, "", window.location.pathname);
   }, []);
 
-  if (!sessionChecked) {
+  if (!sessionChecked || needsAccount) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", fontFamily: "var(--font-body)", color: "var(--text-muted)", fontSize: 15 }}>
         Loading&hellip;
@@ -453,7 +469,11 @@ export default function BuildBuyApp() {
     return <LoginView onNavigate={handleNavigate} onLogin={handleLogin} />;
   }
   if (view === "register") {
-    return <RegisterView onNavigate={handleNavigate} onLogin={handleLogin} />;
+    return <RegisterView
+      onNavigate={handleNavigate}
+      onLogin={handleLogin}
+      notice={returnTo ? "Create a free account to continue, or sign in if you have one." : undefined}
+    />;
   }
   if (view === "forgot-password") {
     return <ForgotPasswordView onNavigate={handleNavigate} />;

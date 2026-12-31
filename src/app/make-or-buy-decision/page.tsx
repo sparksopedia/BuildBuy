@@ -449,7 +449,7 @@ export default function MakeOrBuyDecisionPage() {
           <p style={{ ...pStyle, marginBottom: 12, fontSize: 14 }}>
             Use the <Link href="/" style={{ color: "var(--brand-accent)", fontWeight: 600 }}>Build or Buy tool</Link> to
             create a free rubric, define your evaluation dimensions, invite stakeholders, and
-            get aggregated results — all in under 2 minutes, no signup required.
+            get aggregated results — all in under 2 minutes with a free account.
           </p>
         </div>
 

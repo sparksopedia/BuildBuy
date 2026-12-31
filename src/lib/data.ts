@@ -43,6 +43,9 @@ export async function createRubric(rubric: Rubric, password?: string): Promise<v
     }),
   });
 
+  if (res.status === 401) {
+    throw new Error("Your session ended. Sign in again to save this rubric.");
+  }
   if (!res.ok) {
     const err = await res.text();
     throw new Error(`Failed to save rubric: ${err}`);
