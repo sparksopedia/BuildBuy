@@ -1,4 +1,5 @@
 import type { Rubric, EvalResponse } from "./constants";
+import { AMBER, COL, GRAY, GREEN, LINE, M, MUTED, SKY, SLATE, W, WHITE, createReport, type RGB } from "./pdf-kit";
 
 interface DimAvg {
   id: string;
@@ -170,340 +171,115 @@ export function exportCSV(rubric: Rubric, responses: EvalResponse[]) {
   URL.revokeObjectURL(url);
 }
 
+const BUILD: RGB = [29, 78, 216];
+const ratioColor = (ratio: number | null): RGB =>
+  ratio === null ? MUTED : ratio < 0.3 ? BUILD : ratio < 0.5 ? [37, 99, 235] : ratio < 0.7 ? [22, 128, 61] : [17, 94, 46];
+
 export async function exportPDF(rubric: Rubric, responses: EvalResponse[]) {
-  const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-  const { dimAvgs, overallAvg, overallRatio, overallVerdict } = buildExportData(
-    rubric,
-    responses
-  );
+  const { doc, cursor, text, box, wrap, fit, room, heading, cover, tiles, footer } = await createReport();
+  const { dimAvgs, overallAvg, overallRatio, overallVerdict } = buildExportData(rubric, responses);
+  const { min, max } = rubric.scale;
+  const toRatio = (v: number) => (v - min) / (max - min);
+  const averageOf = (r: EvalResponse) => {
+    const rated = rubric.dimensions.map((d) => r.scores[d.id]).filter((v): v is number => v !== undefined && v !== "na");
+    return rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : null;
+  };
 
-  const W = 210,
-    M = 16,
-    COL = W - M * 2;
-  const NAVY: [number, number, number] = [30, 41, 59],
-    AMBER: [number, number, number] = [212, 145, 58],
-    MID: [number, number, number] = [100, 116, 139];
-  const LGRAY: [number, number, number] = [226, 232, 240],
-    FGRAY: [number, number, number] = [248, 250, 252],
-    WHITE: [number, number, number] = [255, 255, 255];
-  let y = 0;
+  cover("Build vs. Buy report", rubric.title,
+    [rubric.org, `by ${rubric.authorName}`, new Date().toLocaleDateString("en-US", { dateStyle: "long" })].filter(Boolean).join("  ·  "));
+  tiles([
+    ["Verdict", overallVerdict],
+    [`Average (scale ${min}-${max})`, overallAvg !== null ? overallAvg.toFixed(2) : "N/A"],
+    ["Evaluators", String(responses.length)],
+    ["Dimensions", String(rubric.dimensions.length)],
+  ]);
 
-  const pageCheck = (h = 10) => {
-    if (y + h > 274) {
-      doc.addPage();
-      y = M;
+  if (rubric.description) {
+    const lines = wrap(rubric.description, COL, 9);
+    for (const line of lines) {
+      room(5);
+      text(line, M, cursor.y, 9, MUTED);
+      cursor.y += 4.4;
     }
-  };
-
-  const verdictColor = (ratio: number | null): [number, number, number] => {
-    if (ratio === null) return MID;
-    if (ratio < 0.3) return [29, 78, 216];
-    if (ratio < 0.5) return [37, 99, 235];
-    if (ratio < 0.7) return [22, 163, 74];
-    return [21, 128, 61];
-  };
-
-  // Header band
-  doc.setFillColor(...NAVY);
-  doc.rect(0, 0, W, 30, "F");
-  doc.setFillColor(...AMBER);
-  doc.rect(0, 30, W, 1.5, "F");
-  doc.setTextColor(...WHITE);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.text("BUILD VS. BUY EVALUATION", M, 10);
-  doc.setFontSize(7);
-  doc.setFont("helvetica", "normal");
-  doc.text(
-    `${rubric.scale.min} = Build internally  ·  ${rubric.scale.max} = Buy commercially  ·  N/A = cannot assess`,
-    M,
-    16
-  );
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  const titleLines = doc.splitTextToSize(rubric.title, COL);
-  doc.text(titleLines, M, 25);
-  y = 40;
-
-  // Meta
-  const meta: [string, string][] = [];
-  if (rubric.org) meta.push(["Organization", rubric.org]);
-  meta.push(["Author", rubric.authorName]);
-  meta.push(["Scale", rubric.scale.label]);
-  meta.push(["Evaluators", `${responses.length}`]);
-  meta.push(["Exported", new Date().toLocaleString()]);
-  if (rubric.description) meta.push(["Context", rubric.description]);
-
-  meta.forEach(([k, v]) => {
-    const lines = doc.splitTextToSize(v, COL - 34);
-    const h = Math.max(6, lines.length * 5);
-    pageCheck(h);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7);
-    doc.setTextColor(...MID);
-    doc.text(k.toUpperCase(), M, y);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.setTextColor(30, 30, 30);
-    doc.text(lines, M + 34, y);
-    y += h;
-  });
-
-  // Verdict card
-  if (overallAvg !== null && overallRatio !== null) {
-    y += 5;
-    pageCheck(28);
-    const vc = verdictColor(overallRatio);
-    const vbg: [number, number, number] =
-      overallRatio < 0.5 ? [219, 234, 254] : [220, 252, 231];
-    doc.setFillColor(...FGRAY);
-    doc.roundedRect(M, y, COL, 26, 3, 3, "F");
-    doc.setFillColor(...vbg);
-    doc.roundedRect(M + 4, y + 4, 34, 12, 2, 2, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.5);
-    doc.setTextColor(...vc);
-    doc.text(overallVerdict.toUpperCase(), M + 21, y + 11.5, { align: "center" });
-    doc.setFontSize(20);
-    doc.setTextColor(...vc);
-    doc.text(overallAvg.toFixed(2), M + 46, y + 13);
-    doc.setFontSize(8);
-    doc.setTextColor(...MID);
-    doc.text(
-      `/ ${rubric.scale.max}   aggregate across ${responses.length} evaluator${responses.length !== 1 ? "s" : ""}  ·  N/A excluded`,
-      M + 64,
-      y + 13
-    );
-    // gauge bar
-    const bx = M + 4,
-      by = y + 20,
-      bw = COL - 8,
-      bh = 3.5;
-    doc.setFillColor(...LGRAY);
-    doc.roundedRect(bx, by, bw, bh, 1, 1, "F");
-    const fw = Math.max(4, overallRatio * bw);
-    const gaugeCol: [number, number, number] = overallRatio < 0.5 ? [59, 130, 246] : [34, 197, 94];
-    doc.setFillColor(...gaugeCol);
-    doc.roundedRect(bx, by, fw, bh, 1, 1, "F");
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(6.5);
-    doc.setTextColor(29, 78, 216);
-    doc.text("Build", bx, by + 7);
-    doc.setTextColor(21, 128, 61);
-    doc.text("Buy", bx + bw, by + 7, { align: "right" });
-    y += 34;
+    cursor.y += 6;
   }
 
-  // Dimension breakdown
-  y += 3;
-  pageCheck(12);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.setTextColor(...NAVY);
-  doc.text("Dimension Breakdown", M, y);
-  y += 5;
-  doc.setDrawColor(...LGRAY);
-  doc.setLineWidth(0.3);
-  doc.line(M, y, M + COL, y);
-  y += 5;
+  // Where the answer sits between building and buying
+  if (overallRatio !== null) {
+    room(28);
+    box(M, cursor.y - 3, COL, 24, GRAY, 3);
+    const bx = M + 8, bw = COL - 16, by = cursor.y + 5;
+    box(bx, by, bw / 2, 4, SKY, 1);
+    box(bx + bw / 2, by, bw / 2, 4, [220, 252, 231], 1);
+    const px = bx + Math.max(0, Math.min(1, overallRatio)) * bw;
+    doc.setFillColor(...ratioColor(overallRatio));
+    doc.circle(px, by + 2, 3.6, "F");
+    text(overallVerdict, Math.max(bx + 12, Math.min(bx + bw - 12, px)), by - 3, 9, ratioColor(overallRatio), true, "center");
+    text(`${min} = Build internally`, bx, by + 11, 8, BUILD, true);
+    text(`Buy commercially = ${max}`, bx + bw, by + 11, 8, GREEN, true, "right");
+    cursor.y += 30;
+  }
 
-  dimAvgs.forEach((d) => {
-    pageCheck(8);
-    const vc = verdictColor(d.ratio);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.setTextColor(51, 65, 85);
-    const nameLabel = d.name + (d.custom ? " ✦" : "");
-    doc.text(nameLabel, M, y);
-    const bx = M + 70,
-      bw = 76,
-      bh = 3.5,
-      bby = y - 3.2;
-    doc.setFillColor(...LGRAY);
-    doc.roundedRect(bx, bby, bw, bh, 1, 1, "F");
-    if (d.avg !== null && d.ratio !== null) {
-      const barCol: [number, number, number] = d.ratio < 0.5 ? [59, 130, 246] : [34, 197, 94];
-      doc.setFillColor(...barCol);
-      doc.roundedRect(bx, bby, Math.max(3, d.ratio * bw), bh, 1, 1, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      doc.setTextColor(...vc);
-      doc.text(d.avg.toFixed(1), M + 150, y);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(7);
-      doc.setTextColor(...MID);
-      doc.text(d.verdict, M + 158, y);
-    } else {
-      doc.setFont("helvetica", "italic");
-      doc.setFontSize(7.5);
-      doc.setTextColor(...LGRAY);
-      doc.text("All N/A", M + 150, y);
-    }
-    if (d.naCount > 0) {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(6);
-      doc.setTextColor(...LGRAY);
-      doc.text(`${d.naCount} skipped`, M + 185, y);
-    }
-    y += 7;
+  heading("Dimension breakdown", "Average score per dimension. N/A ratings are left out of the average.");
+  dimAvgs.forEach((d, i) => {
+    room(14);
+    box(M, cursor.y - 3, COL, 12, i % 2 ? WHITE : GRAY);
+    box(M + 2, cursor.y - 1, 8, 8, SLATE, 4);
+    text(String(i + 1), M + 6, cursor.y + 4.3, 8, WHITE, true, "center");
+    text(fit(d.name + (d.custom ? " (custom)" : ""), 66, 9.5, true), M + 13, cursor.y + 2.5, 9.5, SLATE, true);
+    text(`${d.ratedCount} of ${responses.length} rated`, M + 13, cursor.y + 6.8, 7, MUTED);
+    box(M + 84, cursor.y + 1, 56, 4, LINE, 1);
+    if (d.ratio !== null) box(M + 84, cursor.y + 1, Math.max(2, d.ratio * 56), 4, ratioColor(d.ratio), 1);
+    text(d.avg !== null ? d.avg.toFixed(2) : "N/A", M + 156, cursor.y + 4.5, 11, SLATE, true, "right");
+    text(d.ratio === null ? "" : d.verdict, W - M - 2, cursor.y + 4.5, 8, ratioColor(d.ratio), true, "right");
+    cursor.y += 13;
   });
+  cursor.y += 6;
 
-  // Individual scores table
-  y += 5;
-  pageCheck(16);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.setTextColor(...NAVY);
-  doc.text("Individual Scores", M, y);
-  y += 5;
-  doc.setDrawColor(...LGRAY);
-  doc.line(M, y, M + COL, y);
-  y += 5;
-
-  const dimW = Math.min(13, (COL - 52) / rubric.dimensions.length);
-  doc.setFillColor(...FGRAY);
-  doc.rect(M, y - 3.5, COL, 7, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.5);
-  doc.setTextColor(...MID);
-  doc.text("EVALUATOR", M + 1, y + 0.5);
-  doc.text("ROLE", M + 32, y + 0.5);
-  rubric.dimensions.forEach((d, i) => {
-    doc.text(
-      d.name.split(" ")[0].slice(0, 5).toUpperCase(),
-      M + 52 + i * dimW,
-      y + 0.5,
-      { maxWidth: dimW, align: "center" }
-    );
-  });
-  doc.text("AVG", M + COL - 10, y + 0.5, { align: "right" });
-  y += 8;
-
-  responses.forEach((r, idx) => {
-    pageCheck(7);
-    if (idx % 2 === 0) {
-      doc.setFillColor(250, 250, 250);
-      doc.rect(M, y - 3.5, COL, 6.5, "F");
-    }
-    const rated = rubric.dimensions
-      .map((d) => r.scores[d.id])
-      .filter((v): v is number => v !== undefined && v !== "na");
-    const avg = rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : null;
-    const ratio =
-      avg !== null ? (avg - rubric.scale.min) / (rubric.scale.max - rubric.scale.min) : null;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(30, 30, 30);
-    doc.text(r.evaluatorName.slice(0, 18), M + 1, y);
-    doc.setFontSize(7);
-    doc.setTextColor(...MID);
-    doc.text((r.role || "").slice(0, 12), M + 32, y);
-
+  heading("Scores by evaluator", "Column numbers match the dimensions above. Blue leans build, green leans buy, gray is the midpoint.", 55);
+  const nameW = 50, avgW = 16, cw = (COL - nameW - avgW) / Math.max(1, rubric.dimensions.length);
+  const size = cw < 6 ? 6 : 8;
+  const columns = () => {
+    rubric.dimensions.forEach((_, i) => text(String(i + 1), M + nameW + i * cw + cw / 2, cursor.y, size, MUTED, true, "center"));
+    text("AVG", W - M - 2, cursor.y, 7, MUTED, true, "right");
+    cursor.y += 3;
+  };
+  columns();
+  for (const r of responses) {
+    if (room(11)) columns();
+    text(fit(r.evaluatorName, nameW - 3, 9, true), M, cursor.y + 3.8, 9, SLATE, true);
+    if (r.role) text(fit(r.role, nameW - 3, 7), M, cursor.y + 7.4, 7, MUTED);
     rubric.dimensions.forEach((d, i) => {
-      const s = r.scores[d.id];
-      const isNA = s === "na" || s === undefined;
-      doc.setFont("helvetica", isNA ? "normal" : "bold");
-      doc.setFontSize(7.5);
-      const cellCol: [number, number, number] = isNA ? LGRAY : [51, 65, 85];
-      doc.setTextColor(...cellCol);
-      doc.text(
-        isNA ? (s === "na" ? "N/A" : "—") : String(s),
-        M + 52 + i * dimW,
-        y,
-        { align: "center", maxWidth: dimW }
-      );
+      const v = r.scores[d.id];
+      const rated = v !== undefined && v !== "na";
+      box(M + nameW + i * cw + 0.4, cursor.y, cw - 0.8, 8, rated ? (toRatio(v) === 0.5 ? MUTED : ratioColor(toRatio(v))) : LINE, 1);
+      text(rated ? String(v) : v === "na" ? "N/A" : "-", M + nameW + i * cw + cw / 2, cursor.y + 5.2, rated ? size : 6, rated ? WHITE : MUTED, true, "center");
     });
+    const avg = averageOf(r);
+    text(avg !== null ? avg.toFixed(2) : "-", W - M - 2, cursor.y + 5.4, 10, avg !== null ? ratioColor(toRatio(avg)) : MUTED, true, "right");
+    cursor.y += 10;
+  }
+  cursor.y += 6;
 
-    if (avg !== null) {
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
-      doc.setTextColor(...verdictColor(ratio));
-      doc.text(avg.toFixed(1), M + COL - 4, y, { align: "right" });
-    }
-    y += 6.5;
-  });
-
-  // Comments
   const withComments = responses.filter((r) => r.comment?.trim());
   if (withComments.length > 0) {
-    y += 6;
-    pageCheck(14);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...NAVY);
-    doc.text("Evaluator Comments", M, y);
-    y += 5;
-    doc.setDrawColor(...LGRAY);
-    doc.line(M, y, M + COL, y);
-    y += 6;
-
-    withComments.forEach((r) => {
-      const rated = rubric.dimensions
-        .map((d) => r.scores[d.id])
-        .filter((v): v is number => v !== undefined && v !== "na");
-      const avg = rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : null;
-      const ratio =
-        avg !== null ? (avg - rubric.scale.min) / (rubric.scale.max - rubric.scale.min) : null;
-      const verdict =
-        ratio === null
-          ? ""
-          : ratio < 0.3
-            ? "Strong Build"
-            : ratio < 0.5
-              ? "Lean Build"
-              : ratio < 0.7
-                ? "Lean Buy"
-                : "Strong Buy";
-      const commentLines = doc.splitTextToSize(r.comment, COL - 8);
-      const blockH = 14 + commentLines.length * 5;
-      pageCheck(blockH);
-
-      doc.setFillColor(...FGRAY);
-      doc.roundedRect(M, y - 4, COL, blockH, 2, 2, "F");
-      doc.setFillColor(...AMBER);
-      doc.rect(M, y - 4, 2, blockH, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      doc.setTextColor(...NAVY);
-      doc.text(r.evaluatorName, M + 5, y + 1);
-      if (r.role) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(7.5);
-        doc.setTextColor(...MID);
-        doc.text(r.role, M + 5 + doc.getTextWidth(r.evaluatorName) + 3, y + 1);
+    heading("Comments", `${withComments.length} evaluator${withComments.length === 1 ? "" : "s"} left a note.`);
+    for (const r of withComments) {
+      const lines = wrap(r.comment, COL - 8, 9);
+      room(16);
+      text(fit([r.evaluatorName, r.role].filter(Boolean).join("  ·  "), COL - 8, 9, true), M + 5, cursor.y + 2, 9, SLATE, true);
+      box(M, cursor.y - 1, 1.4, 5, AMBER, 0.5);
+      cursor.y += 7;
+      for (const line of lines) {
+        room(5);
+        box(M, cursor.y - 3.5, 1.4, 5, AMBER, 0);
+        text(line, M + 5, cursor.y, 9, [51, 65, 85]);
+        cursor.y += 4.6;
       }
-      if (verdict && avg !== null) {
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(7.5);
-        doc.setTextColor(...verdictColor(ratio));
-        doc.text(`${verdict}  ·  ${avg.toFixed(1)}`, M + COL - 4, y + 1, { align: "right" });
-      }
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.setTextColor(51, 65, 85);
-      doc.text(commentLines, M + 5, y + 7);
-      y += blockH + 4;
-    });
+      cursor.y += 4;
+    }
   }
 
-  // Footer on each page
-  const totalPages = doc.getNumberOfPages();
-  for (let p = 1; p <= totalPages; p++) {
-    doc.setPage(p);
-    doc.setFillColor(...FGRAY);
-    doc.rect(0, 284, W, 13, "F");
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(6.5);
-    doc.setTextColor(...MID);
-    doc.text(
-      `${rubric.title}  ·  Code: ${rubric.id}  ·  Generated ${new Date().toLocaleDateString()}`,
-      M,
-      290
-    );
-    doc.text(`Page ${p} of ${totalPages}`, W - M, 290, { align: "right" });
-  }
-
+  footer(`Made with Build or Buy  ·  buildorbuy.app  ·  Code ${rubric.id}`);
   doc.save(`${rubric.title.replace(/[^a-z0-9]/gi, "_")}_buildbuy_${rubric.id}.pdf`);
 }
