@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { getSessionFromRequest } from "@/lib/user-auth";
+import { hashPassword } from "@/lib/password";
 import { generateFrameworkId, FRAMEWORK_TYPES, type FrameworkType } from "@/lib/framework-types";
 
 export async function GET(req: NextRequest) {
@@ -18,6 +19,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       ...row,
       password_hash: undefined,
+      has_password: !!row.password_hash,
+      is_owner: getSessionFromRequest(req.headers.get("cookie"))?.userId === row.user_id,
       items: row.items || [],
     });
   }
@@ -31,7 +34,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Sign in to create a framework." }, { status: 401 });
   }
   const body = await req.json();
-  const { type, title, description, org, author_name, items } = body;
+  const { type, title, description, org, author_name, items, password } = body;
+  const passwordHash = typeof password === "string" && password.trim() ? hashPassword(password.trim()) : null;
 
   if (!type || !FRAMEWORK_TYPES[type as FrameworkType]) {
     return NextResponse.json({ error: "Invalid framework type" }, { status: 400 });
@@ -48,8 +52,8 @@ export async function POST(req: NextRequest) {
   const authorName = author_name || session.name;
 
   await sql`
-    INSERT INTO frameworks (id, type, title, description, org, author_name, user_id)
-    VALUES (${id}, ${type}, ${title.trim()}, ${description?.trim() || null}, ${org?.trim() || null}, ${authorName}, ${userId})
+    INSERT INTO frameworks (id, type, title, description, org, author_name, user_id, password_hash, has_password)
+    VALUES (${id}, ${type}, ${title.trim()}, ${description?.trim() || null}, ${org?.trim() || null}, ${authorName}, ${userId}, ${passwordHash}, ${passwordHash !== null})
   `;
 
   for (let i = 0; i < items.length; i++) {
@@ -66,7 +70,7 @@ export async function POST(req: NextRequest) {
     FROM frameworks f WHERE f.id = ${id}
   `;
 
-  return NextResponse.json({ framework: { ...full[0], password_hash: undefined, items: full[0].items || [] } }, { status: 201 });
+  return NextResponse.json({ framework: { ...full[0], password_hash: undefined, has_password: !!full[0].password_hash, is_owner: true, items: full[0].items || [] } }, { status: 201 });
 }
 
 export async function PUT(req: NextRequest) {
@@ -76,7 +80,7 @@ export async function PUT(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { id, title, description, org, items } = body;
+  const { id, title, description, org, items, password } = body;
 
   if (!id) {
     return NextResponse.json({ error: "Framework id required" }, { status: 400 });
@@ -96,6 +100,12 @@ export async function PUT(req: NextRequest) {
   }
   if (org !== undefined) {
     await sql`UPDATE frameworks SET org = ${org.trim() || null} WHERE id = ${id}`;
+  }
+
+  // A new string sets the password, null removes it, and leaving it out changes nothing.
+  if (password === null || (typeof password === "string" && password.trim())) {
+    const passwordHash = password === null ? null : hashPassword(password.trim());
+    await sql`UPDATE frameworks SET password_hash = ${passwordHash}, has_password = ${passwordHash !== null} WHERE id = ${id}`;
   }
 
   if (items !== undefined) {
@@ -136,7 +146,7 @@ export async function PUT(req: NextRequest) {
     FROM frameworks f WHERE f.id = ${id}
   `;
 
-  return NextResponse.json({ framework: { ...full[0], password_hash: undefined, items: full[0].items || [] } });
+  return NextResponse.json({ framework: { ...full[0], password_hash: undefined, has_password: !!full[0].password_hash, is_owner: true, items: full[0].items || [] } });
 }
 
 export async function DELETE(req: NextRequest) {

@@ -1,8 +1,8 @@
 // Page design shared by the rubric and framework PDF reports.
 export type RGB = [number, number, number];
-export const SLATE: RGB = [30, 41, 59], AMBER: RGB = [212, 145, 58], BLUE: RGB = [59, 130, 246], VIOLET: RGB = [129, 140, 248];
+export const SLATE: RGB = [30, 41, 59], BLUE: RGB = [59, 130, 246], VIOLET: RGB = [129, 140, 248];
 export const SKY: RGB = [219, 234, 254], GRAY: RGB = [248, 250, 252], LINE: RGB = [226, 232, 240], MUTED: RGB = [90, 101, 120], WHITE: RGB = [255, 255, 255];
-export const GREEN: RGB = [21, 128, 61], GOLD: RGB = [161, 107, 29], RED: RGB = [220, 38, 38];
+export const GREEN: RGB = [21, 128, 61], INDIGO: RGB = [79, 70, 229], RED: RGB = [220, 38, 38];
 
 export const W = 210, M = 16, COL = W - M * 2, BOTTOM = 280;
 
@@ -38,7 +38,7 @@ export async function createReport() {
   };
   const heading = (title: string, note: string, keep = 30) => {
     room(keep);
-    box(M, cursor.y - 4, 1.6, 6, AMBER, 0.5);
+    box(M, cursor.y - 4, 1.6, 6, VIOLET, 0.5);
     text(title, M + 4, cursor.y + 0.8, 13, SLATE, true);
     text(note, M + 4, cursor.y + 6, 8, MUTED);
     cursor.y += 12;
@@ -49,7 +49,7 @@ export async function createReport() {
     const titleLines = wrap(title, COL, 20, true);
     const band = 40 + titleLines.length * 9;
     box(0, 0, W, band, SLATE, 0);
-    box(0, band, W, 1.8, AMBER, 0);
+    box(0, band, W, 1.8, VIOLET, 0);
     box(M, 10, 17, 10, [51, 65, 85], 2);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(14);

@@ -10,6 +10,7 @@ import {
   type AggregatedItem, type FrameworkItem, type RawResponse, type RespondentSummary,
 } from "@/lib/framework-report";
 import { exportFrameworkCSV, exportFrameworkPDF } from "@/lib/framework-export";
+import PasswordGate from "@/components/PasswordGate";
 
 interface FrameworkResultsViewProps {
   framework: {
@@ -18,6 +19,7 @@ interface FrameworkResultsViewProps {
     title: string;
     description?: string;
     org?: string;
+    is_owner?: boolean;
     items: FrameworkItem[];
   };
   onNavigate: (view: string) => void;
@@ -52,17 +54,17 @@ const s = {
 const QUADRANT_COLORS = {
   "Quick Wins": "#16A34A",
   "Major Projects": "#2563EB",
-  "Fill-ins": "#A16B1D",
+  "Fill-ins": "#6366F1",
   "Time Sinks": "#DC2626",
   Do: "#16A34A",
   Schedule: "#2563EB",
-  Delegate: "#A16B1D",
+  Delegate: "#6366F1",
   Delete: "#DC2626",
 };
 
 const MOSCOW_COLORS: Record<string, { bg: string; text: string }> = {
   Must: { bg: "#FEE2E2", text: "#991B1B" },
-  Should: { bg: "#FBF0DF", text: "#8A5A17" },
+  Should: { bg: "#EDE9FE", text: "#5B21B6" },
   Could: { bg: "#D1FAE5", text: "#065F46" },
   "Won't": { bg: "#E2E8F0", text: "#334155" },
 };
@@ -72,7 +74,7 @@ const KANO_COLORS: Record<string, { bg: string; text: string }> = {
   "One-dimensional": { bg: "#DBEAFE", text: "#1E40AF" },
   Attractive: { bg: "#D1FAE5", text: "#065F46" },
   Indifferent: { bg: "#E2E8F0", text: "#334155" },
-  Reverse: { bg: "#FBF0DF", text: "#8A5A17" },
+  Reverse: { bg: "#DDD6FE", text: "#4C1D95" },
   Questionable: { bg: "#EEF2FF", text: "#4F46E5" },
 };
 
@@ -81,6 +83,7 @@ type TabId = "summary" | "respondents" | "detail";
 export default function FrameworkResultsView({ framework, onNavigate }: FrameworkResultsViewProps) {
   const [responses, setResponses] = useState<RawResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [locked, setLocked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>("summary");
   const [expandedRespondent, setExpandedRespondent] = useState<string | null>(null);
@@ -95,6 +98,7 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
     setLoading(true);
     try {
       const res = await fetch(`/api/frameworks/respond?frameworkId=${framework.id}`);
+      setLocked(res.status === 401);
       if (res.ok) {
         const data = await res.json();
         setResponses(data.responses || []);
@@ -143,6 +147,12 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
     { id: "detail", label: "Response Detail" },
   ];
 
+  if (locked) {
+    return (
+      <PasswordGate kind="framework" id={framework.id} title={framework.title} onBack={() => onNavigate("home")} onUnlocked={loadResponses} />
+    );
+  }
+
   return (
     <div style={s.page}>
       <div style={s.header}>
@@ -159,9 +169,11 @@ export default function FrameworkResultsView({ framework, onNavigate }: Framewor
           <button className="btn-primary" onClick={() => onNavigate(`framework-evaluate/${framework.id}`)} style={{ padding: "8px 16px", fontSize: 12 }}>
             Evaluate
           </button>
-          <button className="btn-outline" onClick={() => onNavigate(`framework-manage/${framework.id}`)} style={{ padding: "8px 16px", fontSize: 12 }}>
-            Manage
-          </button>
+          {framework.is_owner !== false && (
+            <button className="btn-outline" onClick={() => onNavigate(`framework-manage/${framework.id}`)} style={{ padding: "8px 16px", fontSize: 12 }}>
+              Manage
+            </button>
+          )}
           <button className="btn-outline" onClick={copyShareLink} style={{ padding: "8px 16px", fontSize: 12 }}>
             {copied ? "Copied!" : "Copy Share Link"}
           </button>
@@ -646,7 +658,7 @@ function AgreementChart({
 
   function sdColor(sd: number): string {
     if (sd < 1) return "#16A34A";
-    if (sd < 2) return "#A16B1D";
+    if (sd < 2) return "var(--brand-accent)";
     return "#DC2626";
   }
   function sdLabel(sd: number): string {
@@ -689,7 +701,7 @@ function AgreementChart({
       </div>
       <div style={{ display: "flex", gap: 20, marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border-light)" }}>
         <span style={{ fontSize: 11, color: "#16A34A", fontWeight: 600 }}>&#9679; SD &lt; 1.0 High</span>
-        <span style={{ fontSize: 11, color: "#A16B1D", fontWeight: 600 }}>&#9679; SD 1.0–2.0 Moderate</span>
+        <span style={{ fontSize: 11, color: "var(--brand-accent)", fontWeight: 600 }}>&#9679; SD 1.0–2.0 Moderate</span>
         <span style={{ fontSize: 11, color: "#DC2626", fontWeight: 600 }}>&#9679; SD &gt; 2.0 Low</span>
       </div>
     </Card>
@@ -705,7 +717,7 @@ function ScoreDistributionChart({
   dimKeys: string[];
   fwType: (typeof FRAMEWORK_TYPES)[FrameworkType];
 }) {
-  const RESPONDENT_COLORS = ["#2563EB", "#A16B1D", "#6366F1", "#475569", "#15803D", "#1D4ED8", "#8A5A17", "#4F46E5"];
+  const RESPONDENT_COLORS = ["#2563EB", "#818CF8", "#64748B", "#15803D", "#1D4ED8", "#4F46E5", "#94A3B8", "#60A5FA"];
 
   const allRespondents = Array.from(new Set(items.flatMap((item) => item.rawResponses.map((r) => r.respondent_name))));
 
@@ -825,14 +837,14 @@ function AgreementHeatMap({
   function cellColor(sd: number): string {
     if (sd < 0.5) return "rgba(22,163,74,0.2)";
     if (sd < 1.0) return "rgba(22,163,74,0.1)";
-    if (sd < 1.5) return "rgba(212,145,58,0.15)";
-    if (sd < 2.0) return "rgba(212,145,58,0.25)";
+    if (sd < 1.5) return "rgba(129,140,248,0.18)";
+    if (sd < 2.0) return "rgba(129,140,248,0.32)";
     return "rgba(220,38,38,0.25)";
   }
 
   function cellBorder(sd: number): string {
     if (sd < 1.0) return "#16A34A40";
-    if (sd < 2.0) return "#A16B1D40";
+    if (sd < 2.0) return "#4F46E540";
     return "#DC262640";
   }
 
@@ -844,7 +856,7 @@ function AgreementHeatMap({
     <Card>
       <h3 style={s.sectionTitle}>Agreement Heat Map</h3>
       <p style={{ fontSize: 13, color: "var(--text-muted)", margin: "0 0 20px" }}>
-        Cell shade reflects agreement (green = tight, amber = moderate, red = spread).
+        Cell shade reflects agreement (green = tight, violet = moderate, red = spread).
         Circled scores are outliers (&gt;1.5 SD from the mean).
       </p>
       <div style={{ overflowX: "auto" }}>
@@ -910,7 +922,7 @@ function AgreementHeatMap({
                     <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontWeight: 700, fontSize: 13 }}>
                       {mean.toFixed(1)}
                     </td>
-                    <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 600, color: sd < 1 ? "#16A34A" : sd < 2 ? "#A16B1D" : "#DC2626" }}>
+                    <td style={{ ...s.td, textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 600, color: sd < 1 ? "#16A34A" : sd < 2 ? "var(--brand-accent)" : "#DC2626" }}>
                       {sd.toFixed(2)}
                     </td>
                   </tr>
@@ -926,7 +938,7 @@ function AgreementHeatMap({
           <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>High Agreement</span>
         </span>
         <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>
-          <span style={{ width: 16, height: 16, borderRadius: 3, background: "rgba(212,145,58,0.2)", border: "1px solid #A16B1D40" }} />
+          <span style={{ width: 16, height: 16, borderRadius: 3, background: "rgba(129,140,248,0.25)", border: "1px solid #4F46E540" }} />
           <span style={{ color: "var(--text-muted)", fontWeight: 600 }}>Moderate</span>
         </span>
         <span style={{ fontSize: 11, display: "flex", alignItems: "center", gap: 6 }}>

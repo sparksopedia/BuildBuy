@@ -4,6 +4,28 @@
 -- Enable UUID generation
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+-- ── Users ─────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS users (
+  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  email          TEXT NOT NULL,
+  name           TEXT NOT NULL,
+  password_hash  TEXT NOT NULL,
+  email_verified BOOLEAN NOT NULL DEFAULT false,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (LOWER(email));
+
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS marketing_opt_in BOOLEAN DEFAULT false,
+  ADD COLUMN IF NOT EXISTS is_super_admin BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS signup_location TEXT,
+  ADD COLUMN IF NOT EXISTS last_location TEXT,
+  ADD COLUMN IF NOT EXISTS last_device TEXT,
+  ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS visit_count INT NOT NULL DEFAULT 0;
+
 -- ── Rubrics ──────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS rubrics (
   id           TEXT PRIMARY KEY,
@@ -68,28 +90,6 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
 );
 
 CREATE INDEX IF NOT EXISTS idx_audit_log_created ON admin_audit_log (created_at DESC);
-
--- ── Users ─────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS users (
-  id             UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  email          TEXT NOT NULL,
-  name           TEXT NOT NULL,
-  password_hash  TEXT NOT NULL,
-  email_verified BOOLEAN NOT NULL DEFAULT false,
-  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (LOWER(email));
-
-ALTER TABLE users
-  ADD COLUMN IF NOT EXISTS marketing_opt_in BOOLEAN DEFAULT false,
-  ADD COLUMN IF NOT EXISTS is_super_admin BOOLEAN NOT NULL DEFAULT false,
-  ADD COLUMN IF NOT EXISTS signup_location TEXT,
-  ADD COLUMN IF NOT EXISTS last_location TEXT,
-  ADD COLUMN IF NOT EXISTS last_device TEXT,
-  ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS visit_count INT NOT NULL DEFAULT 0;
 
 CREATE TABLE IF NOT EXISTS usage_events (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),

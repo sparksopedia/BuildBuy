@@ -267,7 +267,7 @@ function DimensionInputs({
     const options = "options" in dim ? dim.options : [];
     const colors: Record<string, string> = {
       Must: "#DC2626",
-      Should: "#A16B1D",
+      Should: "#4F46E5",
       Could: "#2563EB",
       "Won't": "#64748B",
     };
@@ -293,7 +293,7 @@ function DimensionInputs({
                   ? `${colors[opt] || "var(--brand-navy)"}15`
                   : "var(--bg-card)",
                 color: itemScores[dim.id] === opt
-                  ? colors[opt] || "var(--brand-navy)"
+                  ? opt === "Should" ? "var(--brand-accent)" : colors[opt] || "var(--brand-navy)"
                   : "var(--text-secondary)",
                 transition: "all 0.15s",
               }}

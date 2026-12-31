@@ -3,7 +3,7 @@ import {
   aggregateItems, avg, computeAgreement, getRespondents, quadrantFor, quadrantLabels, spreadOnScale, stdDev,
   type AggregatedItem, type FrameworkItem, type RawResponse,
 } from "./framework-report";
-import { AMBER, BLUE, COL, GOLD, GRAY, GREEN, LINE, M, MUTED, RED, SKY, SLATE, VIOLET, W, WHITE, createReport, type RGB } from "./pdf-kit";
+import { BLUE, COL, INDIGO, GRAY, GREEN, LINE, M, MUTED, RED, SKY, SLATE, VIOLET, W, WHITE, createReport, type RGB } from "./pdf-kit";
 
 export interface FrameworkExport {
   framework: { id: string; type: FrameworkType; title: string; description?: string; org?: string; items: FrameworkItem[] };
@@ -111,15 +111,15 @@ export function exportFrameworkCSV(data: FrameworkExport) {
 
 // ── Styled PDF report ────────────────────────────────────────────────
 const CATEGORY: Record<string, RGB> = {
-  Must: RED, Should: GOLD, Could: BLUE, "Won't": MUTED,
-  "Must-be": RED, "One-dimensional": BLUE, Attractive: GREEN, Indifferent: MUTED, Reverse: GOLD, Questionable: VIOLET,
+  Must: RED, Should: INDIGO, Could: BLUE, "Won't": MUTED,
+  "Must-be": RED, "One-dimensional": BLUE, Attractive: GREEN, Indifferent: MUTED, Reverse: INDIGO, Questionable: SLATE,
 };
 
 export async function buildFrameworkPDF(data: FrameworkExport) {
   const { doc, cursor, text, box, fit, wrap, room, heading, cover, tiles, footer } = await createReport();
   const { framework } = data;
   const m = summarize(data);
-  const spreadColor = (sd: number): RGB => (sd < 1 ? GREEN : sd < 2 ? GOLD : RED);
+  const spreadColor = (sd: number): RGB => (sd < 1 ? GREEN : sd < 2 ? INDIGO : RED);
 
   cover(`${FRAMEWORK_TYPES[m.type].name} report`, framework.title,
     [framework.org, data.department ? `${data.department} only` : null, new Date().toLocaleDateString("en-US", { dateStyle: "long" })].filter(Boolean).join("  ·  "));
@@ -156,7 +156,7 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
   m.ranked.forEach((item, i) => {
     room(15);
     box(M, cursor.y - 3, COL, 13, i % 2 ? WHITE : GRAY);
-    box(M + 2, cursor.y - 0.5, 8, 8, i === 0 && !isCategorical(m.type) ? AMBER : SLATE, 4);
+    box(M + 2, cursor.y - 0.5, 8, 8, i === 0 && !isCategorical(m.type) ? VIOLET : SLATE, 4);
     text(String(i + 1), M + 6, cursor.y + 4.8, 8, WHITE, true, "center");
     text(fit(item.name, 66, 10), M + 13, cursor.y + 3, 10, SLATE, true);
     text(`${item.responseCount} rating${item.responseCount === 1 ? "" : "s"}`, M + 13, cursor.y + 7.5, 7, MUTED);
@@ -188,7 +188,7 @@ export async function buildFrameworkPDF(data: FrameworkExport) {
     heading(m.type === "value-effort" ? "Value vs. effort matrix" : "Urgent vs. important matrix", "Numbers match the ranking above.", 130);
     const size = 104, x0 = M + (COL - size) / 2, half = size / 2;
     const l = quadrantLabels(m.type);
-    const tints: [string, number, number, RGB][] = [[l.tl, 0, 0, SKY], [l.tr, half, 0, [251, 240, 223]], [l.bl, 0, half, GRAY], [l.br, half, half, [238, 242, 255]]];
+    const tints: [string, number, number, RGB][] = [[l.tl, 0, 0, SKY], [l.tr, half, 0, [237, 233, 254]], [l.bl, 0, half, GRAY], [l.br, half, half, [241, 245, 249]]];
     for (const [label, dx, dy, color] of tints) {
       box(x0 + dx + 0.5, cursor.y + dy + 0.5, half - 1, half - 1, color, 2);
       text(label.toUpperCase(), x0 + dx + half / 2, cursor.y + dy + 6, 8, MUTED, true, "center");

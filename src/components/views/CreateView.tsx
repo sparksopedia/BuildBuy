@@ -119,7 +119,7 @@ export default function CreateView({ onNavigate, onRubricCreated }: CreateViewPr
                   justifyContent: "center",
                   fontSize: 11,
                   fontWeight: 700,
-                  background: step > n ? "var(--brand-accent)" : step === n ? "var(--brand-navy)" : "var(--border-default)",
+                  background: step > n ? "var(--accent-button)" : step === n ? "var(--brand-navy)" : "var(--border-default)",
                   color: step >= n ? "#fff" : "var(--text-dim)",
                   transition: "all 0.2s",
                 }}

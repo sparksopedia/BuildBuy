@@ -35,9 +35,20 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
 
   --brand-navy: #1E293B;
   --brand-navy-hover: #334155;
-  --brand-accent: #A16B1D;
-  --brand-accent-hover: #8A5A17;
-  --brand-accent-bg: #D4913A;
+  --brand-accent: #4F46E5;
+  --brand-accent-hover: #4338CA;
+  --brand-accent-bg: #818CF8;
+  /* Filled buttons with white text use the same darker violet in both themes. */
+  --accent-button: #4F46E5;
+  --accent-button-hover: #4338CA;
+
+  /* Illustrations */
+  --art-bg: #DBEAFE;
+  --art-card: #FFFFFF;
+  --art-ink: #1E293B;
+  --art-line: #CBD5E1;
+  --art-blue: #3B82F6;
+  --art-violet: #818CF8;
   --brand-blue: #2563EB;
   --brand-blue-hover: #1D4ED8;
   --brand-blue-bg: #3B82F6;
@@ -69,7 +80,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
   --hero-text-faint: rgba(255,255,255,0.5);
   --hero-badge-bg: rgba(255,255,255,0.12);
   --hero-badge-border: rgba(255,255,255,0.1);
-  --hero-circle-1: rgba(212,145,58,0.08);
+  --hero-circle-1: rgba(129,140,248,0.14);
   --hero-circle-2: rgba(129,140,248,0.04);
 
   --consent-bg: #1E293B;
@@ -107,9 +118,14 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
 
   --brand-navy: #F1F5F9;
   --brand-navy-hover: #E2E8F0;
-  --brand-accent: #E5A54D;
-  --brand-accent-hover: #D4913A;
-  --brand-accent-bg: #D4913A;
+  --brand-accent: #A5B4FC;
+  --brand-accent-hover: #C7D2FE;
+  --brand-accent-bg: #818CF8;
+
+  --art-bg: #1E2A44;
+  --art-card: #131A27;
+  --art-ink: #E2E8F0;
+  --art-line: #3A4A66;
   --brand-blue: #60A5FA;
   --brand-blue-hover: #3B82F6;
   --brand-blue-bg: #3B82F6;
@@ -131,7 +147,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed !important; pointer-events:
   --buy-color-text: #34D399;
 
   --hero-bg: linear-gradient(160deg, #0B0F17 0%, #131A27 50%, #0B0F17 100%);
-  --hero-circle-1: rgba(212,145,58,0.1);
+  --hero-circle-1: rgba(129,140,248,0.14);
   --hero-circle-2: rgba(129,140,248,0.04);
 
   --consent-bg: #131A27;
@@ -229,7 +245,7 @@ input:focus, textarea:focus, select:focus {
 
 .footer-link { color: var(--text-dim); text-decoration: none; font-size: 13px; font-weight: 500; transition: color 0.15s; }
 .footer-link:hover { color: var(--brand-navy); }
-.donate-btn:hover { background: var(--brand-accent-hover) !important; }
+.donate-btn:hover { background: var(--accent-button-hover) !important; }
 .footer-contact-btn:hover { background: var(--brand-navy-hover) !important; }
 
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--brand-navy); border: 3px solid var(--bg-card); box-shadow: 0 1px 4px rgba(0,0,0,0.25); cursor: pointer; }

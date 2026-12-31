@@ -38,7 +38,7 @@ export function ContentHeader() {
             fontSize: 14,
             fontWeight: 600,
             color: "#fff",
-            background: "var(--brand-accent)",
+            background: "var(--accent-button)",
             padding: "8px 18px",
             borderRadius: 8,
             textDecoration: "none",
@@ -109,7 +109,7 @@ export function ContentCTA({
         href={href}
         style={{
           display: "inline-block",
-          background: "var(--brand-accent)",
+          background: "var(--accent-button)",
           color: "#fff",
           borderRadius: 10,
           padding: "14px 36px",

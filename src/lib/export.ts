@@ -1,5 +1,5 @@
 import type { Rubric, EvalResponse } from "./constants";
-import { AMBER, COL, GRAY, GREEN, LINE, M, MUTED, SKY, SLATE, W, WHITE, createReport, type RGB } from "./pdf-kit";
+import { COL, GRAY, GREEN, LINE, M, MUTED, SKY, SLATE, VIOLET, W, WHITE, createReport, type RGB } from "./pdf-kit";
 
 interface DimAvg {
   id: string;
@@ -268,11 +268,11 @@ export async function exportPDF(rubric: Rubric, responses: EvalResponse[]) {
       const lines = wrap(r.comment, COL - 8, 9);
       room(16);
       text(fit([r.evaluatorName, r.role].filter(Boolean).join("  ·  "), COL - 8, 9, true), M + 5, cursor.y + 2, 9, SLATE, true);
-      box(M, cursor.y - 1, 1.4, 5, AMBER, 0.5);
+      box(M, cursor.y - 1, 1.4, 5, VIOLET, 0.5);
       cursor.y += 7;
       for (const line of lines) {
         room(5);
-        box(M, cursor.y - 3.5, 1.4, 5, AMBER, 0);
+        box(M, cursor.y - 3.5, 1.4, 5, VIOLET, 0);
         text(line, M + 5, cursor.y, 9, [51, 65, 85]);
         cursor.y += 4.6;
       }
