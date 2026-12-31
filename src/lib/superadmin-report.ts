@@ -22,6 +22,9 @@ export interface RubricRow {
   dimensions: { id: string; name: string }[] | null;
   scale: { label?: string } | null;
   has_password: boolean;
+  title: string;
+  author_name: string | null;
+  created_at: string;
 }
 
 export interface FrameworkRow {
@@ -29,6 +32,9 @@ export interface FrameworkRow {
   user_id: string | null;
   org: string | null;
   type: string;
+  title: string;
+  author_name: string | null;
+  created_at: string;
 }
 
 export interface ResponseRow {
@@ -115,17 +121,30 @@ export function buildReport(
     };
   });
 
+  const unclaimed = [
+    ...rubrics.filter((r) => !r.user_id).map((r) => ({ ...r, kind: "Rubric", responses: rubricResponses })),
+    ...frameworks.filter((f) => !f.user_id).map((f) => ({ ...f, kind: "Framework", responses: frameworkResponses })),
+  ]
+    .map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      title: item.title,
+      author: item.author_name?.trim() || "Unknown",
+      company: item.org?.trim() || null,
+      createdAt: item.created_at,
+      responseCount: item.responses.filter((r) => r.parent_id === item.id).length,
+    }))
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
   return {
     users: rows,
+    unclaimed,
     totals: {
       users: users.length,
       marketingOptIns: users.filter((u) => u.marketing_opt_in).length,
       rubrics: rubrics.length,
       frameworks: frameworks.length,
       responses: rubricResponses.length + frameworkResponses.length,
-      // Created while signed out, so no account owns them.
-      unownedRubrics: rubrics.filter((r) => !r.user_id).length,
-      unownedFrameworks: frameworks.filter((f) => !f.user_id).length,
     },
   };
 }
