@@ -11,6 +11,16 @@
 }
 .navLinks button { border-color: rgba(255,255,255,0.3); }
 .navLinks a:hover, .navLinks button:hover { background: rgba(255,255,255,0.1); }
+/* Dark text, because white on this violet is too faint to read comfortably. */
+.navLinks button.signup { background: var(--brand-violet-bg); border-color: transparent; color: #0F172A; font-weight: 700; white-space: nowrap; }
+.navLinks button.signup:hover { background: #A5B4FC; }
+/* Phones: keep everything on one row so Create account stays top right. */
+@media (max-width: 560px) {
+  .brandName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .navLinks { gap: 4px; }
+  .navLinks a, .navLinks button { padding: 8px 10px; white-space: nowrap; }
+}
+@media (max-width: 359px) { .navLinks a { display: none; } }
 .heroGrid { display: grid; gap: 40px; margin-top: 48px; align-items: center; }
 .heroGrid > * { min-width: 0; }
 @media (min-width: 900px) { .heroGrid { grid-template-columns: 1.05fr 0.95fr; gap: 56px; margin-top: 64px; } }

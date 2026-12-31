@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/csv";
 import { FRAMEWORK_TYPES, computeScore, type FrameworkType } from "./framework-types";
 import {
   aggregateItems, avg, computeAgreement, getRespondents, quadrantFor, quadrantLabels, spreadOnScale, stdDev,
@@ -67,12 +68,6 @@ const fileName = (title: string, id: string, ext: string) => `${title.replace(/[
 export function buildFrameworkCSV(data: FrameworkExport): string {
   const { framework } = data;
   const m = summarize(data);
-  // Text typed by users must not run as a spreadsheet formula.
-  const cell = (v: unknown) => {
-    let t = String(v ?? "");
-    if (typeof v === "string" && /^[=+\-@\t\r]/.test(t)) t = `'${t}`;
-    return `"${t.replace(/"/g, '""')}"`;
-  };
   const rows: unknown[][] = [
     [`${FRAMEWORK_TYPES[m.type].name} report`],
     ["Title", framework.title],
@@ -96,7 +91,7 @@ export function buildFrameworkCSV(data: FrameworkExport): string {
     ["Respondent", "Department", "Item", ...m.dims.map((d) => d.name)],
     ...data.responses.map((r) => [r.respondent_name, r.respondent_role ?? "", r.item_name, ...m.dims.map((d) => r.scores[d.id] ?? "")]),
   ];
-  return rows.map((r) => r.map(cell).join(",")).join("\r\n");
+  return rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
 }
 
 export function exportFrameworkCSV(data: FrameworkExport) {

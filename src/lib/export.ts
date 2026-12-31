@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/csv";
 import type { Rubric, EvalResponse } from "./constants";
 import { COL, GRAY, GREEN, LINE, M, MUTED, SKY, SLATE, VIOLET, W, WHITE, createReport, type RGB } from "./pdf-kit";
 
@@ -63,7 +64,6 @@ export function buildExportData(rubric: Rubric, responses: EvalResponse[]): Expo
 
 export function exportCSV(rubric: Rubric, responses: EvalResponse[]) {
   const { dimAvgs, overallAvg, overallVerdict } = buildExportData(rubric, responses);
-  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows: unknown[][] = [];
 
   rows.push(["BUILD VS. BUY EVALUATION REPORT"]);
@@ -161,7 +161,7 @@ export function exportCSV(rubric: Rubric, responses: EvalResponse[]) {
     });
   }
 
-  const csv = rows.map((row) => row.map(esc).join(",")).join("\n");
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
