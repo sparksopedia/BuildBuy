@@ -29,9 +29,9 @@ const jetbrainsMono = JetBrains_Mono({
 const SITE_URL = "https://buildorbuy.app";
 const SITE_NAME = "Build or Buy";
 const DEFAULT_TITLE =
-  "Build or Buy — Free Build vs. Buy Decision Framework & Rubric Tool";
+  "Build or Buy — Free Build vs. Buy & Prioritization Tool";
 const DEFAULT_DESCRIPTION =
-  "Free build vs. buy decision tool for product, engineering, and business teams. Create structured rubrics, score dimensions, collect stakeholder input, and export results to drive confident build or buy decisions.";
+  "Free build vs. buy and prioritization tool for product and technology leaders. Score with RICE, ICE, MoSCoW, Kano and more, and see where your team agrees.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,35 +43,10 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   generator: "Next.js",
   keywords: [
-    "build vs buy",
-    "build or buy",
-    "build vs buy decision",
-    "build vs buy framework",
-    "build vs buy tool",
-    "build vs buy rubric",
-    "build vs buy scorecard",
-    "build vs buy analysis",
-    "build vs buy template",
-    "build vs buy calculator",
-    "build vs buy checklist",
-    "build or buy decision",
-    "build or buy framework",
-    "build or buy analysis",
-    "make or buy decision",
-    "make vs buy",
-    "make-or-buy analysis",
-    "vendor evaluation tool",
-    "vendor scoring rubric",
-    "software build vs buy",
-    "product build vs buy",
-    "engineering build vs buy",
-    "buy vs build software",
-    "build versus buy",
-    "decision rubric",
-    "stakeholder scoring tool",
-    "decision framework",
-    "procurement decision tool",
-    "technology buy or build",
+    "build vs buy", "build or buy", "make or buy decision", "build vs buy framework",
+    "prioritization framework", "RICE scoring", "ICE scoring", "MoSCoW method", "Kano model", "cost of delay",
+    "product management prioritization tool", "program management decision tool",
+    "CTO build vs buy", "VP engineering decision framework", "chief product officer portfolio prioritization",
   ],
   authors: [{ name: "Build or Buy" }],
   creator: "Build or Buy",
@@ -84,9 +59,6 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  alternates: {
-    canonical: SITE_URL,
-  },
   openGraph: {
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
@@ -97,10 +69,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Build or Buy — Build vs. Buy Decision Framework",
+    title: DEFAULT_TITLE,
     description:
-      "Free, structured build vs. buy rubric tool. Score dimensions, collect stakeholder input, export results.",
-    creator: "@buildorbuy",
+      DEFAULT_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -150,7 +121,8 @@ const structuredData = {
       },
       featureList: [
         "Create custom build vs. buy evaluation rubrics",
-        "Define scoring dimensions and weights",
+        "Define custom scoring dimensions",
+        "Prioritize with RICE, ICE, MoSCoW, Kano, Cost of Delay, Value vs. Effort and Eisenhower",
         "Collect multi-stakeholder input via shareable code",
         "Aggregate scores across evaluators",
         "Export results as PDF or CSV",
@@ -159,7 +131,7 @@ const structuredData = {
       audience: {
         "@type": "Audience",
         audienceType:
-          "Product managers, engineering leaders, operations, procurement, and business strategy teams",
+          "Product managers, program managers, VPs of Engineering, CTOs, Chief Product Officers, and operations and procurement teams",
       },
     },
     {
@@ -176,53 +148,7 @@ const structuredData = {
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/favicon.svg`,
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${SITE_URL}/#faq`,
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "What is a build vs. buy decision?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "A build vs. buy decision is the choice between developing a capability internally versus purchasing a commercial solution. It weighs factors like cost, time-to-value, strategic fit, maintenance burden, customization needs, and opportunity cost across multiple stakeholders.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "How do you decide whether to build or buy software?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Use a structured rubric that scores dimensions like strategic differentiation, total cost of ownership, internal capacity, speed to value, integration complexity, and risk. Collect input from product, engineering, operations, finance, and leadership stakeholders, then compare aggregated scores.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Is Build or Buy free to use?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. Build or Buy is a free, ad-free web tool. You can create unlimited rubrics, invite any number of stakeholders, and export results. Creating a rubric or framework takes a free account; people you invite can score without one.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "What scoring scales are available?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Build or Buy supports numeric scales (0-2, 1-5, 1-7, 1-10), 5-star ratings, thumbs up/down, and a 0.0-10.0 slider. Every dimension also supports an N/A option when a criterion does not apply.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Who should use a build vs. buy framework?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Product managers, engineering leaders, operations teams, procurement, finance, and executive leadership all benefit from a shared, structured framework when evaluating whether to build a capability in-house or purchase a commercial solution.",
-          },
-        },
-      ],
+      logo: `${SITE_URL}/apple-icon`,
     },
   ],
 };

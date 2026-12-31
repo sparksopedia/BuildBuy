@@ -5,13 +5,14 @@ import { ContentHeader, ContentCTA, ContentFooter } from "@/components/content/C
 const SITE_URL = "https://buildorbuy.app";
 
 export const metadata: Metadata = {
-  title: "Build vs. Buy Framework — A Complete Decision Guide for Teams",
+  title: "Build vs. Buy Decision Framework Guide",
   description:
     "Learn the structured build vs. buy framework used by top product and engineering teams. Score strategic fit, cost, risk, and speed across stakeholders to make confident technology decisions.",
   alternates: {
     canonical: `${SITE_URL}/build-vs-buy-framework`,
   },
   openGraph: {
+    images: ["/opengraph-image"],
     title: "Build vs. Buy Framework — A Complete Decision Guide",
     description:
       "A step-by-step framework for evaluating whether to build software in-house or buy a commercial solution. Used by product, engineering, and strategy teams.",
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     type: "article",
   },
   twitter: {
+    images: ["/twitter-image"],
     card: "summary_large_image",
     title: "Build vs. Buy Framework — Decision Guide",
     description:
@@ -329,7 +331,8 @@ export default function BuildVsBuyFrameworkPage() {
           <li style={{ marginBottom: 12 }}>
             <strong>Set dimension weights.</strong> Not all dimensions are equally important.
             A consumer-facing feature might weight &quot;time to value&quot; heavily. An enterprise
-            platform might prioritize &quot;risk &amp; compliance.&quot;
+            platform might prioritize &quot;risk &amp; compliance.&quot; Build or Buy scores dimensions
+            equally, so apply weights to your exported results.
           </li>
           <li style={{ marginBottom: 12 }}>
             <strong>Gather independent stakeholder scores.</strong> Have 3–7 stakeholders score
@@ -353,7 +356,7 @@ export default function BuildVsBuyFrameworkPage() {
           </p>
           <p style={{ ...pStyle, marginBottom: 12, fontSize: 14 }}>
             Use the <Link href="/" style={{ color: "var(--brand-accent)", fontWeight: 600 }}>Build or Buy tool</Link> to
-            create a rubric, define your dimensions and weights, invite stakeholders, and see
+            create a rubric, define your dimensions, invite stakeholders, and see
             aggregated results in under 2 minutes.
           </p>
         </div>

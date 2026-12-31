@@ -51,7 +51,11 @@ export function ContentHeader() {
   );
 }
 
-export function ContentCTA() {
+export function ContentCTA({
+  href = "/",
+  label = "Create Your Free Rubric →",
+  heading = "Ready to run your build vs. buy analysis?",
+}: { href?: string; label?: string; heading?: string } = {}) {
   return (
     <section
       style={{
@@ -86,7 +90,7 @@ export function ContentCTA() {
           position: "relative",
         }}
       >
-        Ready to run your build vs. buy analysis?
+        {heading}
       </h2>
       <p
         style={{
@@ -98,11 +102,11 @@ export function ContentCTA() {
           position: "relative",
         }}
       >
-        Create a free rubric in under 2 minutes. Score dimensions, invite stakeholders,
-        and export results with a free account.
+        Set up in minutes with a free account. Invite stakeholders to score, then compare
+        where they agree.
       </p>
       <Link
-        href="/"
+        href={href}
         style={{
           display: "inline-block",
           background: "var(--brand-accent)",
@@ -115,7 +119,7 @@ export function ContentCTA() {
           position: "relative",
         }}
       >
-        Create Your Free Rubric →
+        {label}
       </Link>
     </section>
   );
@@ -136,6 +140,7 @@ export function ContentFooter() {
         <Link href="/build-vs-buy-framework" className="footer-link">Framework Guide</Link>
         <Link href="/build-vs-buy-template" className="footer-link">Template</Link>
         <Link href="/make-or-buy-decision" className="footer-link">Make or Buy</Link>
+        <Link href="/guides" className="footer-link">All Guides</Link>
       </div>
       <p style={{ fontSize: 12, color: "var(--text-dim)" }}>
         A free tool for product and strategy teams. · <strong style={{ color: "var(--text-muted)" }}>Build or Buy</strong>

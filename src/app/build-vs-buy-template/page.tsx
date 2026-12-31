@@ -5,13 +5,14 @@ import { ContentHeader, ContentCTA, ContentFooter } from "@/components/content/C
 const SITE_URL = "https://buildorbuy.app";
 
 export const metadata: Metadata = {
-  title: "Build vs. Buy Template — Free Scorecard & Checklist",
+  title: "Build vs. Buy Template and Scorecard",
   description:
     "Free build vs. buy template with pre-built scoring dimensions, stakeholder checklist, and decision rubric. Use it online with a free account.",
   alternates: {
     canonical: `${SITE_URL}/build-vs-buy-template`,
   },
   openGraph: {
+    images: ["/opengraph-image"],
     title: "Build vs. Buy Template — Free Scorecard & Checklist",
     description:
       "Ready-to-use build vs. buy template. Pre-configured dimensions, scoring scales, and stakeholder checklist for product and engineering teams.",
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     type: "article",
   },
   twitter: {
+    images: ["/twitter-image"],
     card: "summary_large_image",
     title: "Build vs. Buy Template — Free Scorecard",
     description:
@@ -58,7 +60,7 @@ const structuredData = {
           "@type": "HowToStep",
           position: 2,
           name: "Customize Dimensions",
-          text: "Add, remove, or rename dimensions to match your specific decision. Set weights to reflect your organization's priorities.",
+          text: "Add, remove, or rename dimensions to match your specific decision. Keep only the dimensions that would change your decision.",
         },
         {
           "@type": "HowToStep",
@@ -207,7 +209,7 @@ export default function BuildVsBuyTemplatePage() {
           </p>
           <p style={{ ...pStyle, marginBottom: 12, fontSize: 14 }}>
             <Link href="/" style={{ color: "var(--brand-accent)", fontWeight: 600 }}>Open the Build or Buy tool</Link>{" "}
-            to create a rubric with these dimensions pre-loaded. Customize weights, invite
+            to create a rubric with built-in or custom dimensions, invite
             stakeholders, and export results in under 2 minutes.
           </p>
         </div>
@@ -297,7 +299,8 @@ export default function BuildVsBuyTemplatePage() {
         <h3 style={h3Style}>Step 3: Set Weights</h3>
         <p style={pStyle}>
           Weights reflect your team&apos;s priorities. Use a simple multiplier system (1×, 2×, 3×)
-          rather than percentages — it&apos;s easier for stakeholders to understand.
+          rather than percentages — it&apos;s easier for stakeholders to understand. Build or Buy
+          scores dimensions equally, so apply any weights to your exported results.
         </p>
         <div style={boxStyle}>
           <p style={{ ...pStyle, fontSize: 14, marginBottom: 8, fontWeight: 500, color: "var(--text-secondary)" }}>
