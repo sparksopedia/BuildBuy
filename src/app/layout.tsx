@@ -1,30 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
 import Analytics from "@/components/Analytics";
 import ThemeProvider from "@/components/ThemeProvider";
 import CookieConsent from "@/components/CookieConsent";
+import { dmSans, dmSansExt, fraunces, frauncesExt, jetbrainsMono, jetbrainsMonoExt } from "./fonts";
 import "./globals.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
 
 const SITE_URL = "https://buildorbuy.app";
 const SITE_NAME = "Build or Buy";
@@ -161,7 +140,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${dmSans.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
+      className={`h-full antialiased ${dmSans.variable} ${dmSansExt.variable} ${fraunces.variable} ${frauncesExt.variable} ${jetbrainsMono.variable} ${jetbrainsMonoExt.variable}`}
       suppressHydrationWarning
     >
       <head>

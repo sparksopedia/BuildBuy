@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { LogoMark } from "@/lib/logo-mark";
 
@@ -6,64 +8,15 @@ export const alt =
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-async function loadGoogleFont(
-  family: string,
-  weight: number,
-  text: string
-): Promise<ArrayBuffer | null> {
-  try {
-    const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(
-      family
-    )}:wght@${weight}&text=${encodeURIComponent(text)}`;
-    const cssRes = await fetch(url, {
-      headers: {
-        // Need a real UA to get back a TTF url; otherwise Google returns woff2
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36",
-      },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!cssRes.ok) return null;
-    const css = await cssRes.text();
-    const match = css.match(
-      /src:\s*url\(([^)]+)\)\s*format\(['"]?(truetype|opentype)['"]?\)/
-    );
-    if (!match) return null;
-    const fontRes = await fetch(match[1], { signal: AbortSignal.timeout(8000) });
-    if (!fontRes.ok) return null;
-    return await fontRes.arrayBuffer();
-  } catch {
-    // Network unavailable at build time; fall back to Satori default fonts.
-    return null;
-  }
-}
-
-type FontSpec = {
-  name: string;
-  data: ArrayBuffer;
-  style: "normal";
-  weight: 400 | 600 | 700;
-};
+// The image renderer reads .woff but not .woff2.
+const loadFont = (file: string) => readFile(join(process.cwd(), "src/app/fonts", file));
 
 export default async function Image() {
-  // Collect all glyphs needed for subsetting
-  const fraunceText = "The free build vs. buy decision framework.";
-  const dmSansText =
-    "Structured rubrics · Multi-stakeholder scoring · Free & ad-free buildorbuy.app";
-
   const [fraunces, dmSansRegular, dmSansBold] = await Promise.all([
-    loadGoogleFont("Fraunces", 700, fraunceText),
-    loadGoogleFont("DM Sans", 400, dmSansText),
-    loadGoogleFont("DM Sans", 600, dmSansText),
+    loadFont("fraunces-latin-700-normal.woff"),
+    loadFont("dm-sans-latin-400-normal.woff"),
+    loadFont("dm-sans-latin-600-normal.woff"),
   ]);
-
-  const fonts: FontSpec[] = [];
-  if (fraunces)
-    fonts.push({ name: "Fraunces", data: fraunces, style: "normal", weight: 700 });
-  if (dmSansRegular)
-    fonts.push({ name: "DM Sans", data: dmSansRegular, style: "normal", weight: 400 });
-  if (dmSansBold)
-    fonts.push({ name: "DM Sans", data: dmSansBold, style: "normal", weight: 600 });
 
   return new ImageResponse(
     (
@@ -211,7 +164,11 @@ export default async function Image() {
     ),
     {
       ...size,
-      ...(fonts.length > 0 ? { fonts } : {}),
+      fonts: [
+        { name: "Fraunces", data: fraunces, style: "normal", weight: 700 },
+        { name: "DM Sans", data: dmSansRegular, style: "normal", weight: 400 },
+        { name: "DM Sans", data: dmSansBold, style: "normal", weight: 600 },
+      ],
     }
   );
 }
