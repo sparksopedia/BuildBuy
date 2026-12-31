@@ -103,7 +103,7 @@ export default function PrivacyView({ onNavigate }: { onNavigate: (view: string)
             <p>We use a session cookie (<code style={{ background: "var(--bg-card-alt)", padding: "1px 5px", borderRadius: 4, fontSize: 13 }}>user_session</code>) to keep you signed in. This cookie is essential for the Service to function and does not require consent. It contains a signed token and expires after 7 days.</p>
 
             <h3 style={h3}>Analytics Cookies</h3>
-            <p>Google Analytics cookies are only set after you explicitly consent via our cookie banner. You may withdraw consent at any time by clearing your browser cookies or using the cookie preferences in our banner. When declined, no analytics cookies are set and no usage data is collected by Google Analytics.</p>
+            <p>Google Analytics cookies are only set after you explicitly consent via our cookie banner. You may change or withdraw consent at any time using the &quot;Cookie preferences&quot; link at the bottom of the page. When declined, no analytics cookies are set and no usage data is collected by Google Analytics.</p>
 
             <h2 style={h2}>5. Third-Party Services</h2>
             <p>We use the following third-party services to operate the platform:</p>
