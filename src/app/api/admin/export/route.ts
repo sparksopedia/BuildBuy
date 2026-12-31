@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { csvCell } from "@/lib/csv";
 import { getAdminToken, verifySessionToken } from "@/lib/admin-auth";
 
 export async function GET(req: NextRequest) {
@@ -39,8 +40,7 @@ export async function GET(req: NextRequest) {
         headers
           .map((h) => {
             const val = row[h];
-            const str = typeof val === "object" ? JSON.stringify(val) : String(val ?? "");
-            return `"${str.replace(/"/g, '""')}"`;
+            return csvCell(typeof val === "object" ? JSON.stringify(val) : val);
           })
           .join(",")
       ),
